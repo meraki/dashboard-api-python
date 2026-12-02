@@ -1187,7 +1187,7 @@ class ActionBatchAppliance:
 
     def updateNetworkApplianceTrafficShapingUplinkSelection(self, networkId: str, **kwargs):
         """
-        **Update uplink selection settings for an MX network**
+        **Update uplink selection settings for an MX or Secure Router network.**
         https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-traffic-shaping-uplink-selection
 
         - networkId (string): Network ID
@@ -1196,7 +1196,7 @@ class ActionBatchAppliance:
         - loadBalancingEnabled (boolean): Toggle for enabling or disabling load balancing
         - failoverAndFailback (object): WAN failover and failback behavior
         - wanTrafficUplinkPreferences (array): Array of uplink preference rules for WAN traffic
-        - vpnTrafficUplinkPreferences (array): Array of uplink preference rules for VPN traffic
+        - vpnTrafficUplinkPreferences (array): Array of uplink preference rules for VPN traffic. Replaces the existing rules in the specified order. Pass an empty array to clear existing rules.
         """
 
         kwargs.update(locals())

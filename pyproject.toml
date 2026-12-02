@@ -1,6 +1,6 @@
 [project]
 name = "meraki"
-version = "4.7.0b3"
+version = "4.8.0b0"
 description = "Cisco Meraki Dashboard API library"
 authors = [
     {name = "Cisco Meraki", email = "api-feedback@meraki.net"}

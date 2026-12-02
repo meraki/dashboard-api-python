@@ -591,7 +591,7 @@ wheels = [
 
 [[package]]
 name = "meraki"
-version = "4.7.0b3"
+version = "4.8.0b0"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },
