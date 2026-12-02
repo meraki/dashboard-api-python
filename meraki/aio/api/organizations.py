@@ -3420,17 +3420,24 @@ class AsyncOrganizations:
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
-    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClient(self, organizationId: str, **kwargs):
+    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClient(
+        self, organizationId: str, total_pages=1, direction="next", **kwargs
+    ):
         """
         **Summarizes wired connection successes and failures by client.**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-assurance-wired-experience-successful-connections-by-network-by-client
 
         - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
         - networkIds (array): Filter results by network.
         - serials (array): Filter results by device serial.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
         - t1 (string): The end of the timespan for the data. t1 can be a maximum of 14 days after t0.
         - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be greater than or equal to 15 minutes and be less than or equal to 14 days. The default is 2 hours.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 10000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         """
 
         kwargs.update(locals())
@@ -3448,6 +3455,9 @@ class AsyncOrganizations:
             "t0",
             "t1",
             "timespan",
+            "perPage",
+            "startingAfter",
+            "endingBefore",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
@@ -3468,19 +3478,26 @@ class AsyncOrganizations:
                     f"getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClient: ignoring unrecognized kwargs: {invalid}"
                 )
 
-        return self._session.get(metadata, resource, params)
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
-    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClientOs(self, organizationId: str, **kwargs):
+    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClientOs(
+        self, organizationId: str, total_pages=1, direction="next", **kwargs
+    ):
         """
         **Summarizes wired connection successes and failures by client OS.**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-assurance-wired-experience-successful-connections-by-network-by-client-os
 
         - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
         - networkIds (array): Filter results by network.
         - serials (array): Filter results by device serial.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
         - t1 (string): The end of the timespan for the data. t1 can be a maximum of 14 days after t0.
         - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be greater than or equal to 15 minutes and be less than or equal to 14 days. The default is 2 hours.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 10000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         """
 
         kwargs.update(locals())
@@ -3498,6 +3515,9 @@ class AsyncOrganizations:
             "t0",
             "t1",
             "timespan",
+            "perPage",
+            "startingAfter",
+            "endingBefore",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
@@ -3518,7 +3538,7 @@ class AsyncOrganizations:
                     f"getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClientOs: ignoring unrecognized kwargs: {invalid}"
                 )
 
-        return self._session.get(metadata, resource, params)
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
     def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByClientType(
         self, organizationId: str, total_pages=1, direction="next", **kwargs
@@ -3710,17 +3730,24 @@ class AsyncOrganizations:
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
-    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByServer(self, organizationId: str, **kwargs):
+    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByServer(
+        self, organizationId: str, total_pages=1, direction="next", **kwargs
+    ):
         """
         **Summarizes wired connection successes and failures by server.**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-assurance-wired-experience-successful-connections-by-network-by-server
 
         - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
         - networkIds (array): Filter results by network.
         - serials (array): Filter results by device serial.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
         - t1 (string): The end of the timespan for the data. t1 can be a maximum of 14 days after t0.
         - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be greater than or equal to 15 minutes and be less than or equal to 14 days. The default is 2 hours.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 10000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         """
 
         kwargs.update(locals())
@@ -3738,6 +3765,9 @@ class AsyncOrganizations:
             "t0",
             "t1",
             "timespan",
+            "perPage",
+            "startingAfter",
+            "endingBefore",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
@@ -3758,19 +3788,26 @@ class AsyncOrganizations:
                     f"getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByServer: ignoring unrecognized kwargs: {invalid}"
                 )
 
-        return self._session.get(metadata, resource, params)
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
-    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByVlan(self, organizationId: str, **kwargs):
+    def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByVlan(
+        self, organizationId: str, total_pages=1, direction="next", **kwargs
+    ):
         """
         **Summarizes wired connection successes and failures by VLAN.**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-assurance-wired-experience-successful-connections-by-network-by-vlan
 
         - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
         - networkIds (array): Filter results by network.
         - serials (array): Filter results by device serial.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
         - t1 (string): The end of the timespan for the data. t1 can be a maximum of 14 days after t0.
         - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be greater than or equal to 15 minutes and be less than or equal to 14 days. The default is 2 hours.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 10000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         """
 
         kwargs.update(locals())
@@ -3788,6 +3825,9 @@ class AsyncOrganizations:
             "t0",
             "t1",
             "timespan",
+            "perPage",
+            "startingAfter",
+            "endingBefore",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
@@ -3808,7 +3848,7 @@ class AsyncOrganizations:
                     f"getOrganizationAssuranceWiredExperienceSuccessfulConnectionsByNetworkByVlan: ignoring unrecognized kwargs: {invalid}"
                 )
 
-        return self._session.get(metadata, resource, params)
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
     def getOrganizationAssuranceWiredExperienceSuccessfulConnectionsInsightsByNetwork(self, organizationId: str, **kwargs):
         """
@@ -6515,9 +6555,10 @@ class AsyncOrganizations:
 
         - organizationId (string): Organization ID
         - items (array): List containing the network ID, device tag and Profile ID
+        - force (boolean): Discard failed assignments without removing device configuration. Requires all removal jobs to have stopped.
         """
 
-        kwargs = locals()
+        kwargs.update(locals())
 
         metadata = {
             "tags": ["organizations", "configure", "devices", "cli", "profiles", "networks", "assignments", "bulkDelete"],
@@ -6528,6 +6569,7 @@ class AsyncOrganizations:
 
         body_params = [
             "items",
+            "force",
         ]
         payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
 
@@ -13711,6 +13753,148 @@ class AsyncOrganizations:
                 )
 
         return self._session.post(metadata, resource, payload)
+
+    def createOrganizationNetworkImport(self, organizationId: str, source: dict, network: dict, **kwargs):
+        """
+        **Queue a network import with device overrides in this organization**
+        https://developer.cisco.com/meraki/api-v1/#!create-organization-network-import
+
+        - organizationId (string): Organization ID
+        - source (object): Configuration source for a newly created destination network. clone makes a one-time copy from an existing network. bind creates a persistent template association so the network inherits template configuration. default uses default network configuration.
+        - network (object): Network to create.
+        """
+
+        kwargs = locals()
+
+        metadata = {
+            "tags": ["organizations", "configure", "networks", "imports"],
+            "operation": "createOrganizationNetworkImport",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/networks/imports"
+
+        body_params = [
+            "source",
+            "network",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"createOrganizationNetworkImport: ignoring unrecognized kwargs: {invalid}")
+
+        return self._session.post(metadata, resource, payload)
+
+    def getOrganizationNetworkImportSources(self, organizationId: str, total_pages=1, direction="next", **kwargs):
+        """
+        **List configuration source options for creating networks in bulk**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-network-import-sources
+
+        - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 1000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - sortOrder (string): Sort entries by source record ID. Order options are 'ascending' or 'descending'. Default is 'ascending'.
+        - sourceType (string): Filter source options by type. Use network for clone sources or template for bind sources. Omit to include both source types.
+        """
+
+        kwargs.update(locals())
+
+        if "sortOrder" in kwargs:
+            options = ["ascending", "descending"]
+            assert kwargs["sortOrder"] in options, (
+                f'''"sortOrder" cannot be "{kwargs["sortOrder"]}", & must be set to one of: {options}'''
+            )
+        if "sourceType" in kwargs:
+            options = ["network", "template"]
+            assert kwargs["sourceType"] in options, (
+                f'''"sourceType" cannot be "{kwargs["sourceType"]}", & must be set to one of: {options}'''
+            )
+
+        metadata = {
+            "tags": ["organizations", "configure", "networks", "imports", "sources"],
+            "operation": "getOrganizationNetworkImportSources",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/networks/imports/sources"
+
+        query_params = [
+            "perPage",
+            "startingAfter",
+            "endingBefore",
+            "sortOrder",
+            "sourceType",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        if self._session._validate_kwargs:
+            all_params = query_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"getOrganizationNetworkImportSources: ignoring unrecognized kwargs: {invalid}")
+
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
+
+    def listOrganizationNetworkImportStatuses(self, organizationId: str, total_pages=1, direction="next", **kwargs):
+        """
+        **List network import statuses for the organization, ordered newest first by import ID**
+        https://developer.cisco.com/meraki/api-v1/#!list-organization-network-import-statuses
+
+        - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 100. Default is 50.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - sortOrder (string): Sort entries by import ID. Order options are 'ascending' or 'descending'. Default is 'descending'.
+        - importIds (array): Network import IDs to include. Accepts 1-100 values. Omit to include matching imports still available for the organization. An import matches any importIds value. Matching is exact; malformed, nonexistent, inaccessible, or out-of-organization values do not match imports.
+        """
+
+        kwargs.update(locals())
+
+        if "sortOrder" in kwargs:
+            options = ["ascending", "descending"]
+            assert kwargs["sortOrder"] in options, (
+                f'''"sortOrder" cannot be "{kwargs["sortOrder"]}", & must be set to one of: {options}'''
+            )
+
+        metadata = {
+            "tags": ["organizations", "configure", "networks", "imports", "statuses"],
+            "operation": "listOrganizationNetworkImportStatuses",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/networks/imports/statuses"
+
+        query_params = [
+            "perPage",
+            "startingAfter",
+            "endingBefore",
+            "sortOrder",
+            "importIds",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        array_params = [
+            "importIds",
+        ]
+        for k, v in kwargs.items():
+            if k.strip() in array_params:
+                params[f"{k.strip()}[]"] = kwargs[f"{k}"]
+                params.pop(k.strip())
+
+        if self._session._validate_kwargs:
+            all_params = query_params + array_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"listOrganizationNetworkImportStatuses: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
     def createNetworkMove(self, organizationId: str, network: dict, organizations: dict, **kwargs):
         """

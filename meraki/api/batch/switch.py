@@ -2249,6 +2249,7 @@ class ActionBatchSwitch:
         - serials (array): Switch serials receiving the same update. Values are trimmed and uppercased; duplicates after normalization are rejected. At least one and at most 50 are accepted.
         - toVersion (object): Destination software version compatible with every selected device. The id field is required.
         - scheduledAt (string): UTC instant at which update execution should begin. Omit to schedule as soon as allowed.
+        - storage (object): Storage behavior for the software update. When provided, this object must contain cleanup. Omission does not permit software-image cleanup.
         """
 
         kwargs.update(locals())
@@ -2260,6 +2261,7 @@ class ActionBatchSwitch:
             "serials",
             "toVersion",
             "scheduledAt",
+            "storage",
         ]
         payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
         action = {

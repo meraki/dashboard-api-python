@@ -1376,15 +1376,17 @@ class ActionBatchOrganizations:
 
         - organizationId (string): Organization ID
         - items (array): List containing the network ID, device tag and Profile ID
+        - force (boolean): Discard failed assignments without removing device configuration. Requires all removal jobs to have stopped.
         """
 
-        kwargs = locals()
+        kwargs.update(locals())
 
         organizationId = urllib.parse.quote(organizationId, safe="")
         resource = f"/organizations/{organizationId}/devices/cli/profiles/networks/assignments/bulkDelete"
 
         body_params = [
             "items",
+            "force",
         ]
         payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
         action = {
@@ -3343,6 +3345,182 @@ class ActionBatchOrganizations:
         action = {
             "resource": resource,
             "operation": "bulk_unassign",
+            "body": payload,
+        }
+        return action
+
+    def createOrganizationNetworkImport(self, organizationId: str, source: dict, network: dict, **kwargs):
+        """
+                **Queue a network import with device overrides in this organization.
+
+        ### Processing and configuration sources
+
+        An accepted request creates an asynchronous import job for one destination network.
+        All devices in the request are components of that import and share its overall outcome.
+        The job resolves or promotes device serials before creating or selecting the destination network.
+        It then adds devices and applies the different configuration overrides supplied for each device.
+        The job looks up the destination by network.name within the organization.
+        It checks both combined networks and single-product networks.
+        A combined network groups networks for different product types under one network name.
+        A single-product network supports one product type.
+        If both match, the import fails with Conflicting destinations for bulk import.
+        An existing single-product network can be reused for devices of the same product type without replacing its network configuration.
+        Device serials do not have to be claimed into the organization inventory before this request.
+
+        For a newly created destination, source.type selects the initial configuration:
+
+        - clone makes a one-time copy of configuration from source.network.id.
+        - bind creates a persistent association with source.template.id so the network inherits the template configuration.
+        - default uses default network configuration and accepts neither source.network nor source.template.
+
+        Use GET /organizations/{organizationId}/networks/imports/sources to list network clone sources and template bind sources.
+
+        ### Overrides and limits
+
+        Each device can include its own geolocation, tags, note, and uplink overrides.
+        Omitted optional device name, note, and VLAN fields supply no corresponding overrides.
+        Omitted or empty network tags, device tags, and DNS address arrays supply no corresponding overrides.
+        Empty arrays do not request that existing settings be cleared.
+        Omitting uplink.addressing supplies no static IPv4 or DNS overrides and does not request a switch to DHCP.
+        A request can include at most 1000 devices per network, 100 tags per network or device, and 2 nameservers per device.
+
+        ### Completion
+
+        The 201 response always returns status queued. It confirms queueing, not completed network creation.
+        Poll the returned URL to observe queued, running, complete, or failed import statuses.
+        If a serial cannot be found, promoted, or claimed, the import reports the failure in its status.
+        The polling response contains import-level errors as strings, with an empty array when no failure messages are available.
+        It reports one overall import status and does not provide per-device outcomes or rollback confirmation.
+
+        When used in an Action Batch, successful completion of this action confirms only that the import was queued.
+        Network creation can still be running or fail later. Poll the import separately.
+
+        ### Failure recovery and resubmission
+
+        Device lookup or promotion occurs before the transaction for destination network and device configuration changes.
+        That transaction does not cover the preceding device preparation.
+        During the transaction stage, the job retries database deadlocks up to 5 times.
+        The import fails when it exhausts these retries or encounters another exception in that stage.
+        During new-network creation, argument, invalid-record, and user-facing errors trigger an attempt to remove the new network if available.
+        This cleanup handler does not cover later device assignment or configuration errors.
+        Remote device claims are sent sequentially before the local transaction commits and are not automatically undone by a local rollback.
+        A failed import does not guarantee that all stages or device claims were rolled back.
+        Device preparation or remote claim effects can remain after failure.
+        Check the current organization inventory, destination network membership, and device configuration before recovery or resubmission.
+
+        On background job service startup, imports left running are requeued with the same importId.
+        Processing starts again from the beginning, without a per-device resume checkpoint.
+        This restart recovery does not select imports already marked failed.
+        Continue polling the original import while it is queued or running instead of submitting another request.
+
+        HTTP 400 request-validation errors reject the request before an import is queued.
+        Correct the reported input errors before submitting again.
+        Each accepted submission queues a separate job. Repeated submissions are not deduplicated.
+        A repeated attempt applies the supplied device overrides again, including when an existing destination network is reused.
+        If a response is lost, do not assume that the job was not queued or that resubmission is safe.
+        Check existing import statuses and destination state before deciding whether to submit again.
+        The polling response does not identify the failure stage or confirm that resubmission is safe.
+
+        Standard error responses use an errors string array body with at most 100 messages. 400 is returned for invalid request parameters, 403 when the caller cannot create networks in the organization, 404 when the organization is not found or inaccessible, and 429 when rate limits are exceeded.
+
+        ### HTTP 400 examples
+
+        A device note longer than 255 characters returns HTTP 400:
+
+        ```json
+        {
+          "errors": [
+            "network.devices[0].note must be 255 characters or fewer"
+          ]
+        }
+        ```
+
+        For source.type clone, omit source.template.id. Including it returns HTTP 400:
+
+        ```json
+        {
+          "errors": [
+            "source.template.id is not allowed when source.type is clone"
+          ]
+        }
+        ```
+
+        ### Clone request
+
+        ```json
+        {
+          "source": {"type": "clone", "network": {"id": "N_123"}},
+          "network": {
+            "name": "Store 1",
+            "devices": [{"serial": "QXXX-XXXX-XXXS"}]
+          }
+        }
+        ```
+
+        ### Bind request
+
+        This example also shows empty arrays that supply no tag or DNS overrides.
+        The configuration templates feature is required for bind.
+
+        ```json
+        {
+          "source": {"type": "bind", "template": {"id": "N_456"}},
+          "network": {
+            "name": "Store 2",
+            "tags": [],
+            "devices": [{
+              "serial": "QXXX-XXXX-XXXS",
+              "tags": [],
+              "uplink": {"addressing": {"nameservers": {"addresses": []}}}
+            }]
+          }
+        }
+        ```
+
+        ### Default request
+
+        ```json
+        {
+          "source": {"type": "default"},
+          "network": {
+            "name": "Store 3",
+            "devices": [{"serial": "QXXX-XXXX-XXXS"}]
+          }
+        }
+        ```
+
+        ### Shared 201 response
+
+        The requests above are alternatives. All three source modes return this queued response shape.
+
+        ```json
+        {
+          "importId": "12345",
+          "status": "queued",
+          "url": "/api/v1/organizations/123/networks/imports/statuses?importIds[]=12345"
+        }
+        ```
+        **
+                https://developer.cisco.com/meraki/api-v1/#!create-organization-network-import
+
+                - organizationId (string): Organization ID
+                - source (object): Configuration source for a newly created destination network. clone makes a one-time copy from an existing network. bind creates a persistent template association so the network inherits template configuration. default uses default network configuration.
+                - network (object): Network to create.
+        """
+
+        kwargs = locals()
+
+        organizationId = urllib.parse.quote(organizationId, safe="")
+        resource = f"/organizations/{organizationId}/networks/imports"
+
+        body_params = [
+            "source",
+            "network",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "create",
             "body": payload,
         }
         return action
