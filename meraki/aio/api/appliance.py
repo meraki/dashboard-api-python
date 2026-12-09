@@ -3427,7 +3427,7 @@ class AsyncAppliance:
 
     def getNetworkApplianceVpnSiteToSiteVpn(self, networkId: str):
         """
-        **Return the site-to-site VPN settings of an MX network or configuration template.**
+        **Return the saved site-to-site VPN settings of an MX network or configuration template**
         https://developer.cisco.com/meraki/api-v1/#!get-network-appliance-vpn-site-to-site-vpn
 
         - networkId (string): Network ID
@@ -3451,7 +3451,7 @@ class AsyncAppliance:
         - mode (string): The site-to-site VPN mode. Can be one of 'none', 'spoke' or 'hub'
         - confirmed (boolean): Whether to accept the confirmation warnings for these changes. Defaults to true, which accepts confirmation warnings and preserves the existing update behavior. Set to false to opt in to confirmation warnings. Review the warnings returned in confirmations, then retry with confirmed: true to accept them. Fatal errors must be corrected before retrying.
         - natTraversal (object): NAT traversal settings. Omit to leave the existing setting unchanged.
-        - hubs (array): The list of VPN hubs, in order of preference. In spoke mode, at least 1 hub is required.
+        - hubs (array): The list of VPN hubs, in order of preference. In spoke mode, at least 1 hub is required. When updating an existing MX spoke that remains in spoke mode, omit hubs to keep its saved hubs. An explicit empty list is not equivalent to omission and is rejected in spoke mode. When switching to spoke mode, provide at least 1 hub. MX spokes may use MX hubs only or Catalyst Router hubs only; mixed-platform hub lists are unsupported.
         - subnets (array): The list of local VPN subnets and their VPN presence. VLAN entries include vlanId and subnetting where applicable. When the corresponding NFO is enabled, NAT settings are returned for every VLAN; non-VLAN entries omit vlanId, subnetting, and nat.legacy.
         - peerSgtCapable (boolean): Whether or not Peer SGT is enabled for traffic to this VPN peer.
         - sgt (object): Security Group Tag settings for the VPN peer.
@@ -5675,7 +5675,7 @@ class AsyncAppliance:
         - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         - policyIds (array): Identifiers of the base or intrusion policies to query
         - parentRuleGroupIds (array): Filter results to rules that belong to any of the specified rule groups
-        - search (string): Case-insensitive text filter applied to rule name and description
+        - search (string): Case-insensitive partial text filter applied to rule name, description, and GID:SID identifier.
         """
 
         kwargs.update(locals())

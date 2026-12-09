@@ -6517,7 +6517,7 @@ class AsyncOrganizations:
 
     def createOrganizationDevicesCliProfilesNetworksAssignmentsBatchCreate(self, organizationId: str, items: list, **kwargs):
         """
-        **Assign networks to CLI profiles in an organization in batch.**
+        **Assign networks to CLI profiles in an organization in batch**
         https://developer.cisco.com/meraki/api-v1/#!create-organization-devices-cli-profiles-networks-assignments-batch-create
 
         - organizationId (string): Organization ID
@@ -8420,7 +8420,7 @@ class AsyncOrganizations:
         - firmwareType (string): Limit the list of networks to those whose current firmware version has the specified release type.
         - upgradeDependencyIds (array): Limit the list of networks to those that belong to one of the provided upgrade dependencies.
         - updateAvailable (boolean): Limit the list of networks by update availability.
-        - updateStatus (string): Limit the list of networks to those whose latest software update has the specified status.
+        - updateStatus (string): Limit the list of networks to those that contain an upgrade target with the specified Upgrade status.
         - templateRole (string): Limit the list of networks by config template role: non-template only, templates only, or templates and bound networks.
         """
 
@@ -8464,7 +8464,7 @@ class AsyncOrganizations:
                 f'''"firmwareType" cannot be "{kwargs["firmwareType"]}", & must be set to one of: {options}'''
             )
         if "updateStatus" in kwargs:
-            options = ["completed", "completed recently", "in progress", "not yet scheduled", "pending"]
+            options = ["completed", "failed", "in progress", "no upgrade scheduled", "scheduled"]
             assert kwargs["updateStatus"] in options, (
                 f'''"updateStatus" cannot be "{kwargs["updateStatus"]}", & must be set to one of: {options}'''
             )
@@ -9738,6 +9738,265 @@ class AsyncOrganizations:
                 )
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)
+
+    def getOrganizationIamAdminAdministrators(self, organizationId: str, **kwargs):
+        """
+        **List administrators and their roles**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-iam-admin-administrators
+
+        - organizationId (string): Organization ID
+        - email (string): List users with specific emails.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "administrators"],
+            "operation": "getOrganizationIamAdminAdministrators",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/administrators"
+
+        query_params = [
+            "email",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        if self._session._validate_kwargs:
+            all_params = query_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"getOrganizationIamAdminAdministrators: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get(metadata, resource, params)
+
+    def getOrganizationIamAdminAdministrator(self, organizationId: str, id: str):
+        """
+        **Fetch an admin info and its role assignments**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-iam-admin-administrator
+
+        - organizationId (string): Organization ID
+        - id (string): ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "administrators"],
+            "operation": "getOrganizationIamAdminAdministrator",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        id = urllib.parse.quote(str(id), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/administrators/{id}"
+
+        return self._session.get(metadata, resource)
+
+    def createOrganizationIamAdminRole(self, organizationId: str, name: str, **kwargs):
+        """
+        **Add a custom role containing a set of permissions**
+        https://developer.cisco.com/meraki/api-v1/#!create-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - name (string): Name of the custom role
+        - description (string): Description of the custom role
+        - permissions (array): Allowed permissions are: appliance_read, appliance_write, switch_read, switch_write, wireless_read, wireless_write, firewall:deny, firewall:read, firewall:write, content_filtering:deny, content_filtering:read, content_filtering:write, threat_protection:deny, threat_protection:read, threat_protection:write, ssids:deny, ssids:read, ssids:write, client_vpn:deny, client_vpn:read, client_vpn:write, camera:deny, camera:read, camera:write, switch_list:deny, switch_list:read, switch_list:write, switch_ports:deny, switch_ports:read, switch_ports:write, switch_access_policies:deny, switch_access_policies:read, switch_access_policies:write, switch_settings:deny, switch_settings:read, switch_settings:write, workflows:read, workflows:write, workflows:deny, workflows:execute, sase:read, sase:write, sase:deny, licensing:read, licensing:write, licensing:deny
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles"],
+            "operation": "createOrganizationIamAdminRole",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles"
+
+        body_params = [
+            "name",
+            "description",
+            "permissions",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"createOrganizationIamAdminRole: ignoring unrecognized kwargs: {invalid}")
+
+        return self._session.post(metadata, resource, payload)
+
+    def getOrganizationIamAdminRoles(self, organizationId: str):
+        """
+        **Get all custom roles**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-iam-admin-roles
+
+        - organizationId (string): Organization ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles"],
+            "operation": "getOrganizationIamAdminRoles",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles"
+
+        return self._session.get(metadata, resource)
+
+    def assignmentsOrganizationIamAdminRoles(self, organizationId: str, subjectType: str, **kwargs):
+        """
+        **List the SAML groups and their roles**
+        https://developer.cisco.com/meraki/api-v1/#!assignments-organization-iam-admin-roles
+
+        - organizationId (string): Organization ID
+        - subjectType (string): The type of subject to which the role is assigned. Currently only SAML groups are supported
+        - samlGroupNames (array): Optional parameter to filter by saml group names, otherwise return all saml groups in org
+        """
+
+        kwargs.update(locals())
+
+        if "subjectType" in kwargs:
+            options = ["saml-group"]
+            assert kwargs["subjectType"] in options, (
+                f'''"subjectType" cannot be "{kwargs["subjectType"]}", & must be set to one of: {options}'''
+            )
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles"],
+            "operation": "assignmentsOrganizationIamAdminRoles",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/assignments"
+
+        query_params = [
+            "subjectType",
+            "samlGroupNames",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        array_params = [
+            "samlGroupNames",
+        ]
+        for k, v in kwargs.items():
+            if k.strip() in array_params:
+                params[f"{k.strip()}[]"] = kwargs[f"{k}"]
+                params.pop(k.strip())
+
+        if self._session._validate_kwargs:
+            all_params = query_params + array_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"assignmentsOrganizationIamAdminRoles: ignoring unrecognized kwargs: {invalid}")
+
+        return self._session.get(metadata, resource, params)
+
+    def bulkOrganizationIamAdminRolesAssignmentsOperate(self, organizationId: str, items: list, **kwargs):
+        """
+        **Assign and deassign multiple roles at once**
+        https://developer.cisco.com/meraki/api-v1/#!bulk-organization-iam-admin-roles-assignments-operate
+
+        - organizationId (string): Organization ID
+        - items (array): The role assignments to create or delete
+        """
+
+        kwargs = locals()
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles", "assignments"],
+            "operation": "bulkOrganizationIamAdminRolesAssignmentsOperate",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/assignments/bulkOperate"
+
+        body_params = [
+            "items",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"bulkOrganizationIamAdminRolesAssignmentsOperate: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.post(metadata, resource, payload)
+
+    def getOrganizationIamAdminRole(self, organizationId: str, roleId: str):
+        """
+        **Retrieve a custom role by its id**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - roleId (string): Role ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles"],
+            "operation": "getOrganizationIamAdminRole",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        roleId = urllib.parse.quote(str(roleId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/{roleId}"
+
+        return self._session.get(metadata, resource)
+
+    def deleteOrganizationIamAdminRole(self, organizationId: str, roleId: str):
+        """
+        **Remove a custom role**
+        https://developer.cisco.com/meraki/api-v1/#!delete-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - roleId (string): Role ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles"],
+            "operation": "deleteOrganizationIamAdminRole",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        roleId = urllib.parse.quote(str(roleId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/{roleId}"
+
+        return self._session.delete(metadata, resource)
+
+    def updateOrganizationIamAdminRole(self, organizationId: str, roleId: str, **kwargs):
+        """
+        **Edit a custom role**
+        https://developer.cisco.com/meraki/api-v1/#!update-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - roleId (string): Role ID
+        - name (string): Name of the custom role
+        - description (string): Description of the custom role
+        - permissions (array): Allowed permissions are: appliance_read, appliance_write, switch_read, switch_write, wireless_read, wireless_write, firewall:deny, firewall:read, firewall:write, content_filtering:deny, content_filtering:read, content_filtering:write, threat_protection:deny, threat_protection:read, threat_protection:write, ssids:deny, ssids:read, ssids:write, client_vpn:deny, client_vpn:read, client_vpn:write, camera:deny, camera:read, camera:write, switch_list:deny, switch_list:read, switch_list:write, switch_ports:deny, switch_ports:read, switch_ports:write, switch_access_policies:deny, switch_access_policies:read, switch_access_policies:write, switch_settings:deny, switch_settings:read, switch_settings:write, workflows:read, workflows:write, workflows:deny, workflows:execute, sase:read, sase:write, sase:deny, licensing:read, licensing:write, licensing:deny
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["organizations", "configure", "iam", "admin", "roles"],
+            "operation": "updateOrganizationIamAdminRole",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        roleId = urllib.parse.quote(str(roleId), safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/{roleId}"
+
+        body_params = [
+            "name",
+            "description",
+            "permissions",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"updateOrganizationIamAdminRole: ignoring unrecognized kwargs: {invalid}")
+
+        return self._session.put(metadata, resource, payload)
 
     def getOrganizationAccessGroups(self, organizationId: str, total_pages=1, direction="next", **kwargs):
         """
@@ -15419,11 +15678,11 @@ class AsyncOrganizations:
 
     def getOrganizationRoutingVrfs(self, organizationId: str, **kwargs):
         """
-        **List existing organization-wide VRFs (Virtual Routing and Forwarding).**
+        **List organization-wide VRFs (Virtual Routing and Forwarding)**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-routing-vrfs
 
         - organizationId (string): Organization ID
-        - vrfIds (array): IDs of the desired VRFs.
+        - vrfIds (array): Optional exact-match filter for VRF IDs. A VRF matches when its ID equals any provided value. The query accepts at most 301 values. An organization can have at most 300 configured VRFs, and 'default' identifies the additional default VRF. Unknown IDs produce no matching item, and duplicate IDs return one matching item. If omitted, the response includes all organization-wide VRFs and the default VRF. When provided, the default VRF is returned only when 'default' is included. The default VRF is returned first. The order of other VRFs is not guaranteed.
         """
 
         kwargs.update(locals())
@@ -15462,8 +15721,8 @@ class AsyncOrganizations:
         https://developer.cisco.com/meraki/api-v1/#!create-organization-routing-vrf
 
         - organizationId (string): Organization ID
-        - name (string): The name of the VRF (Virtual Routing and Forwarding)
-        - description (string): Description of the VRF (Virtual Routing and Forwarding)
+        - name (string): The name of the VRF. It must be unique within the organization, contain no whitespace, and contain at most 32 characters. 'Default' and 'Mgmt-vrf' are reserved names. The existing 'Default' VRF and system-managed 'Mgmt-vrf' VRF can be returned by the GET operation, but neither can be updated by the PUT operation.
+        - description (string): The description of the VRF. It can contain at most 255 characters.
         - autoRd (boolean): Whether the VRF is auto RD
         - routeDistinguisher (string): RD (Route Distinguisher) for the VRF (Virtual Routing and Forwarding)
         - routeTargets (object): Import and export route targets for the VRF
@@ -15545,8 +15804,8 @@ class AsyncOrganizations:
 
         - organizationId (string): Organization ID
         - vrfId (string): Vrf ID
-        - name (string): The name of the VRF (Virtual Routing and Forwarding)
-        - description (string): Description of the VRF (Virtual Routing and Forwarding)
+        - name (string): The name of the VRF. It must be unique within the organization, contain no whitespace, and contain at most 32 characters. 'Default' and 'Mgmt-vrf' are reserved names. The existing 'Default' VRF and system-managed 'Mgmt-vrf' VRF can be returned by the GET operation, but neither can be updated by the PUT operation.
+        - description (string): The description of the VRF. It can contain at most 255 characters.
         - autoRd (boolean): Whether the VRF is auto RD
         - routeDistinguisher (string): RD (Route Distinguisher) for the VRF (Virtual Routing and Forwarding)
         - routeTargets (object): Import and export route targets for the VRF
@@ -15583,7 +15842,7 @@ class AsyncOrganizations:
 
     def deleteOrganizationRoutingVrf(self, organizationId: str, vrfId: str):
         """
-        **Delete a VRF (Virtual Routing and Forwarding) from a organization**
+        **Delete a VRF (Virtual Routing and Forwarding) from an organization**
         https://developer.cisco.com/meraki/api-v1/#!delete-organization-routing-vrf
 
         - organizationId (string): Organization ID
@@ -16291,7 +16550,7 @@ class AsyncOrganizations:
 
     def updateOrganizationSaseSite(self, organizationId: str, siteId: str, **kwargs):
         """
-        **Update the configuration for a site**
+        **Update site routing with legacy default route enablement or an available spoke routing mode.**
         https://developer.cisco.com/meraki/api-v1/#!update-organization-sase-site
 
         - organizationId (string): Organization ID

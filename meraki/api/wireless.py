@@ -2945,7 +2945,7 @@ class Wireless:
         - radiusProxyEnabled (boolean): If true, Meraki devices will proxy RADIUS messages through the Meraki cloud to the configured RADIUS auth and accounting servers.
         - radiusTestingEnabled (boolean): If true, Meraki devices will periodically send Access-Request messages to configured RADIUS servers using identity 'meraki_8021x_test' to ensure that the RADIUS servers are reachable.
         - radiusCalledStationId (string): The template of the called station identifier to be used for RADIUS (ex. $NODE_MAC$:$VAP_NUM$).
-        - radiusAuthenticationNasId (string): The NAS identifier to use for RADIUS authentication. With 802.11r enabled or adaptive, use $NODE_MAC$, $VAP_NUM$, $VAP_NAME$, and/or custom text. The complete rendered NAS identifier must be 1–48 bytes.
+        - radiusAuthenticationNasId (string): The NAS identifier to use for RADIUS authentication. With 802.11r enabled or adaptive, NAS IDs without Campus Gateway identifiers must use $NODE_MAC$, $VAP_NUM$, $VAP_NAME$, and/or custom text, and render to 1–48 bytes. When the Campus Gateway NAS ID feature is enabled on supported MR 33.2 or later firmware, SSIDs in Campus Gateway IP assignment mode can use <:cg_name>, <:cg_ip>, and <:cg_mac>. The 48-byte save validation does not apply to those templates.
         - radiusServerTimeout (integer): The amount of time for which a RADIUS client waits for a reply from the RADIUS server (must be between 1-10 seconds).
         - radiusServerAttemptsLimit (integer): The maximum number of transmit attempts after which a RADIUS server is failed over (must be between 1-5).
         - radiusFallbackEnabled (boolean): Whether or not higher priority RADIUS servers should be retried after 60 seconds.
@@ -4057,7 +4057,7 @@ class Wireless:
         - redirectUrl (string): The custom redirect URL where the users will go after the splash page.
         - useRedirectUrl (boolean): The Boolean indicating whether the the user will be redirected to the custom redirect URL after the splash page. A custom redirect URL must be set if this is true.
         - welcomeMessage (string): The welcome message for the users on the splash page.
-        - language (string): Language of splash page.
+        - language (string): The two-letter ISO 639-1 splash page language code. Uppercase and lowercase codes are accepted; responses use lowercase. Omitting this field preserves the current language. An unsupported code returns HTTP 400.
         - userConsent (object): User consent settings
         - themeId (string): The id of the selected splash theme.
         - splashLogo (object): The logo used in the splash page.
@@ -4101,6 +4101,26 @@ class Wireless:
                 "SV",
                 "UK",
                 "ZH",
+                "da",
+                "de",
+                "el",
+                "en",
+                "es",
+                "fi",
+                "fr",
+                "gl",
+                "it",
+                "ja",
+                "ko",
+                "nl",
+                "no",
+                "pl",
+                "pt",
+                "ru",
+                "sk",
+                "sv",
+                "uk",
+                "zh",
             ]
             assert kwargs["language"] in options, (
                 f'''"language" cannot be "{kwargs["language"]}", & must be set to one of: {options}'''
@@ -4149,6 +4169,41 @@ class Wireless:
                 self._session._logger.warning(
                     f"updateNetworkWirelessSsidSplashSettings: ignoring unrecognized kwargs: {invalid}"
                 )
+
+        return self._session.put(metadata, resource, payload)
+
+    def updateNetworkWirelessSsidTimeouts(self, number: int, networkId: str, **kwargs):
+        """
+        **Update client timeout settings for an SSID**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-wireless-ssid-timeouts
+
+        - number (integer): SSID number. Valid values are 0-14.
+        - networkId (string): Network ID
+        - idle (object): Client idle timeout configuration for this SSID.
+        - session (object): Client session timeout configuration for this SSID.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["wireless", "configure", "ssids", "timeouts"],
+            "operation": "updateNetworkWirelessSsidTimeouts",
+        }
+        number = urllib.parse.quote(str(number), safe="")
+        networkId = urllib.parse.quote(str(networkId), safe="")
+        resource = f"/networks/{networkId}/wireless/ssids/{number}/timeouts"
+
+        body_params = [
+            "idle",
+            "session",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"updateNetworkWirelessSsidTimeouts: ignoring unrecognized kwargs: {invalid}")
 
         return self._session.put(metadata, resource, payload)
 
@@ -5048,7 +5103,6 @@ class Wireless:
         - serials (array): Filter results by device serial.
         - ssidNumbers (array): Filter results by SSID number. Valid values are 0-14.
         - bands (array): Filter results by wireless band in GHz (2.4, 5, or 6).
-        - insights (string): Source used to compute insights. Defaults to dashboard.
         - contributor (string): Contributor for which to retrieve insights. If not specified, returns overall insights.
         - subContributor (string): Sub-contributor for which to retrieve insights. If not specified, returns all sub contributor insights.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
@@ -5061,11 +5115,6 @@ class Wireless:
 
         kwargs.update(locals())
 
-        if "insights" in kwargs:
-            options = ["dashboard", "rca", "rca_v2"]
-            assert kwargs["insights"] in options, (
-                f'''"insights" cannot be "{kwargs["insights"]}", & must be set to one of: {options}'''
-            )
         if "contributor" in kwargs:
             options = ["Co-channel interference", "High traffic", "Non-wifi interference"]
             assert kwargs["contributor"] in options, (
@@ -5084,7 +5133,6 @@ class Wireless:
             "serials",
             "ssidNumbers",
             "bands",
-            "insights",
             "contributor",
             "subContributor",
             "t0",
@@ -5743,7 +5791,6 @@ class Wireless:
         - serials (array): Filter results by device serial.
         - ssidNumbers (array): Filter results by SSID number.
         - bands (array): Filter results by band.
-        - insights (string): Source used to compute insights. Defaults to dashboard.
         - contributor (string): Contributor for which to retrieve insights. If not specified, returns overall insights.
         - subContributor (string): Sub-contributor for which to retrieve insights. If not specified, returns all sub contributor insights.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
@@ -5756,11 +5803,6 @@ class Wireless:
 
         kwargs.update(locals())
 
-        if "insights" in kwargs:
-            options = ["dashboard", "rca", "rca_v2"]
-            assert kwargs["insights"] in options, (
-                f'''"insights" cannot be "{kwargs["insights"]}", & must be set to one of: {options}'''
-            )
         if "contributor" in kwargs:
             options = ["Admin power restriction", "Insufficient AP density", "Sticky client", "Weak signal"]
             assert kwargs["contributor"] in options, (
@@ -5779,7 +5821,6 @@ class Wireless:
             "serials",
             "ssidNumbers",
             "bands",
-            "insights",
             "contributor",
             "subContributor",
             "t0",
@@ -6610,7 +6651,6 @@ class Wireless:
         - serials (array): Filter results by device serial.
         - ssidNumbers (array): Filter results by SSID number. Valid values are 0-14.
         - bands (array): Filter results by band.
-        - insights (string): Source used to compute insights. Defaults to dashboard.
         - contributor (string): Contributor for which to retrieve insights. If not specified, returns overall insights.
         - subContributor (string): Sub-contributor for which to retrieve insights. If not specified, returns all sub contributor insights.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
@@ -6623,11 +6663,6 @@ class Wireless:
 
         kwargs.update(locals())
 
-        if "insights" in kwargs:
-            options = ["dashboard", "rca", "rca_v2"]
-            assert kwargs["insights"] in options, (
-                f'''"insights" cannot be "{kwargs["insights"]}", & must be set to one of: {options}'''
-            )
         if "contributor" in kwargs:
             options = ["assoc", "auth", "dhcp", "dns"]
             assert kwargs["contributor"] in options, (
@@ -6646,7 +6681,6 @@ class Wireless:
             "serials",
             "ssidNumbers",
             "bands",
-            "insights",
             "contributor",
             "subContributor",
             "t0",
@@ -7289,7 +7323,6 @@ class Wireless:
         - serials (array): Filter results by device serial.
         - ssidNumbers (array): Filter results by SSID number. Valid values are 0-14.
         - bands (array): Filter results by wireless band in GHz (2.4, 5, or 6).
-        - insights (string): Source used to compute insights. Defaults to dashboard.
         - contributor (string): Contributor for which to retrieve insights. If not specified, returns overall insights.
         - subContributor (string): Sub-contributor for which to retrieve insights. If not specified, returns all sub-contributor insights.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
@@ -7302,11 +7335,6 @@ class Wireless:
 
         kwargs.update(locals())
 
-        if "insights" in kwargs:
-            options = ["dashboard", "rca", "rca_v2"]
-            assert kwargs["insights"] in options, (
-                f'''"insights" cannot be "{kwargs["insights"]}", & must be set to one of: {options}'''
-            )
         if "contributor" in kwargs:
             options = ["assoc", "auth", "dhcp", "dns"]
             assert kwargs["contributor"] in options, (
@@ -7325,7 +7353,6 @@ class Wireless:
             "serials",
             "ssidNumbers",
             "bands",
-            "insights",
             "contributor",
             "subContributor",
             "t0",
@@ -8724,6 +8751,64 @@ class Wireless:
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
+    def getOrganizationWirelessDevicesL2RetriesByDevice(self, organizationId: str, total_pages=1, direction="next", **kwargs):
+        """
+        **Get weighted downlink L2 retry percentage by physical radio for native MR access points.**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-wireless-devices-l-2-retries-by-device
+
+        - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
+        - networkIds (array): Filter results by network.
+        - serials (array): Filter results by device.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 1000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 28 days from today.
+        - t1 (string): The end of the timespan for the data. t1 can be a maximum of 28 days after t0.
+        - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be greater than or equal to 2 hours and be less than or equal to 28 days. The default is 1 day.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["wireless", "monitor", "devices", "l2Retries", "byDevice"],
+            "operation": "getOrganizationWirelessDevicesL2RetriesByDevice",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/wireless/devices/l2Retries/byDevice"
+
+        query_params = [
+            "networkIds",
+            "serials",
+            "perPage",
+            "startingAfter",
+            "endingBefore",
+            "t0",
+            "t1",
+            "timespan",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        array_params = [
+            "networkIds",
+            "serials",
+        ]
+        for k, v in kwargs.items():
+            if k.strip() in array_params:
+                params[f"{k.strip()}[]"] = kwargs[f"{k}"]
+                params.pop(k.strip())
+
+        if self._session._validate_kwargs:
+            all_params = query_params + array_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"getOrganizationWirelessDevicesL2RetriesByDevice: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
+
     def getOrganizationWirelessDevicesLatencyByClient(self, organizationId: str, total_pages=1, direction="next", **kwargs):
         """
         **Get latency summaries for all wireless devices in an organization.**
@@ -9448,6 +9533,60 @@ class Wireless:
                 )
 
         return self._session.get(metadata, resource, params)
+
+    def getOrganizationWirelessDevicesRadiosChangesByDevice(
+        self, organizationId: str, total_pages=1, direction="next", **kwargs
+    ):
+        """
+        **Return a snapshot of the latest channel, channel width, and power change for each wireless device radio**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-wireless-devices-radios-changes-by-device
+
+        - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 1000. Default is 1000.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - networkIds (array): Filter by any listed network ID. Combines with serials using AND. Inaccessible networks are omitted. Maximum 100 network IDs.
+        - serials (array): Filter by any listed device serial. Combines with networkIds using AND. No authorized matches returns an empty items array. Maximum 100 serials.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["wireless", "monitor", "devices", "radios", "changes", "byDevice"],
+            "operation": "getOrganizationWirelessDevicesRadiosChangesByDevice",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/wireless/devices/radios/changes/byDevice"
+
+        query_params = [
+            "perPage",
+            "startingAfter",
+            "endingBefore",
+            "networkIds",
+            "serials",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        array_params = [
+            "networkIds",
+            "serials",
+        ]
+        for k, v in kwargs.items():
+            if k.strip() in array_params:
+                params[f"{k.strip()}[]"] = kwargs[f"{k}"]
+                params.pop(k.strip())
+
+        if self._session._validate_kwargs:
+            all_params = query_params + array_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"getOrganizationWirelessDevicesRadiosChangesByDevice: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
     def getOrganizationWirelessDevicesRadsecCertificatesAuthorities(self, organizationId: str, **kwargs):
         """
@@ -12728,6 +12867,58 @@ class Wireless:
             if invalid and self._session._logger:
                 self._session._logger.warning(
                     f"getOrganizationWirelessSsidsStatusesByDevice: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
+
+    def getOrganizationWirelessSsidsTimeoutsBySsid(self, organizationId: str, total_pages=1, direction="next", **kwargs):
+        """
+        **List client timeout settings for SSIDs in an organization**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-wireless-ssids-timeouts-by-ssid
+
+        - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
+        - networkIds (array): Optional parameter to filter results by network IDs. Maximum 100 network IDs.
+        - ssidNumbers (array): Optional parameter to filter results by SSID numbers. Valid values are 0-14. Maximum 15 SSID numbers.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 1000. Default is 100.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["wireless", "configure", "ssids", "timeouts", "bySsid"],
+            "operation": "getOrganizationWirelessSsidsTimeoutsBySsid",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/wireless/ssids/timeouts/bySsid"
+
+        query_params = [
+            "networkIds",
+            "ssidNumbers",
+            "perPage",
+            "startingAfter",
+            "endingBefore",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        array_params = [
+            "networkIds",
+            "ssidNumbers",
+        ]
+        for k, v in kwargs.items():
+            if k.strip() in array_params:
+                params[f"{k.strip()}[]"] = kwargs[f"{k}"]
+                params.pop(k.strip())
+
+        if self._session._validate_kwargs:
+            all_params = query_params + array_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"getOrganizationWirelessSsidsTimeoutsBySsid: ignoring unrecognized kwargs: {invalid}"
                 )
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)

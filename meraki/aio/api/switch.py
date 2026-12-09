@@ -4194,6 +4194,7 @@ class AsyncSwitch:
         - toVersion (object): Destination software version compatible with every selected device. The id field is required.
         - scheduledAt (string): UTC instant at which update execution should begin. Omit to schedule as soon as allowed.
         - storage (object): Storage behavior for the software update. When provided, this object must contain cleanup. Omission does not permit software-image cleanup.
+        - useIssu (boolean): Request ISSU for this upgrade. Defaults to false. True requires the organization ISSU feature flag and an eligible device, peer, and firmware combination. Runtime eligibility is rechecked before activation.
         """
 
         kwargs.update(locals())
@@ -4210,6 +4211,7 @@ class AsyncSwitch:
             "toVersion",
             "scheduledAt",
             "storage",
+            "useIssu",
         ]
         payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
 
@@ -4795,7 +4797,7 @@ class AsyncSwitch:
         https://developer.cisco.com/meraki/api-v1/#!batch-organization-switch-ports-profiles-assignments-assign
 
         - organizationId (string): Organization ID
-        - items (array): Array of assignment operations (max 100)
+        - items (array): Array of assignment operations (max 100, or 1000 for organizations in the expanded batch rollout)
         """
 
         kwargs = locals()

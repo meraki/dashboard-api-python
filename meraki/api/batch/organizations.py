@@ -1346,7 +1346,7 @@ class ActionBatchOrganizations:
 
     def createOrganizationDevicesCliProfilesNetworksAssignmentsBatchCreate(self, organizationId: str, items: list, **kwargs):
         """
-        **Assign networks to CLI profiles in an organization in batch.**
+        **Assign networks to CLI profiles in an organization in batch. Each CLI profile can use one device tag across all assigned networks.**
         https://developer.cisco.com/meraki/api-v1/#!create-organization-devices-cli-profiles-networks-assignments-batch-create
 
         - organizationId (string): Organization ID
@@ -2058,6 +2058,110 @@ class ActionBatchOrganizations:
         action = {
             "resource": resource,
             "operation": "create",
+            "body": payload,
+        }
+        return action
+
+    def createOrganizationIamAdminRole(self, organizationId: str, name: str, **kwargs):
+        """
+        **Add a custom role containing a set of permissions**
+        https://developer.cisco.com/meraki/api-v1/#!create-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - name (string): Name of the custom role
+        - description (string): Description of the custom role
+        - permissions (array): Allowed permissions are: appliance_read, appliance_write, switch_read, switch_write, wireless_read, wireless_write, firewall:deny, firewall:read, firewall:write, content_filtering:deny, content_filtering:read, content_filtering:write, threat_protection:deny, threat_protection:read, threat_protection:write, ssids:deny, ssids:read, ssids:write, client_vpn:deny, client_vpn:read, client_vpn:write, camera:deny, camera:read, camera:write, switch_list:deny, switch_list:read, switch_list:write, switch_ports:deny, switch_ports:read, switch_ports:write, switch_access_policies:deny, switch_access_policies:read, switch_access_policies:write, switch_settings:deny, switch_settings:read, switch_settings:write, workflows:read, workflows:write, workflows:deny, workflows:execute, sase:read, sase:write, sase:deny, licensing:read, licensing:write, licensing:deny
+        """
+
+        kwargs.update(locals())
+
+        organizationId = urllib.parse.quote(organizationId, safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles"
+
+        body_params = [
+            "name",
+            "description",
+            "permissions",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "create",
+            "body": payload,
+        }
+        return action
+
+    def bulkOrganizationIamAdminRolesAssignmentsOperate(self, organizationId: str, items: list, **kwargs):
+        """
+        **Assign and deassign multiple roles at once**
+        https://developer.cisco.com/meraki/api-v1/#!bulk-organization-iam-admin-roles-assignments-operate
+
+        - organizationId (string): Organization ID
+        - items (array): The role assignments to create or delete
+        """
+
+        kwargs = locals()
+
+        organizationId = urllib.parse.quote(organizationId, safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/assignments/bulkOperate"
+
+        body_params = [
+            "items",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "bulk_operate",
+            "body": payload,
+        }
+        return action
+
+    def deleteOrganizationIamAdminRole(self, organizationId: str, roleId: str):
+        """
+        **Remove a custom role**
+        https://developer.cisco.com/meraki/api-v1/#!delete-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - roleId (string): Role ID
+        """
+
+        organizationId = urllib.parse.quote(organizationId, safe="")
+        roleId = urllib.parse.quote(roleId, safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/{roleId}"
+
+        action = {
+            "resource": resource,
+            "operation": "destroy",
+        }
+        return action
+
+    def updateOrganizationIamAdminRole(self, organizationId: str, roleId: str, **kwargs):
+        """
+        **Edit a custom role**
+        https://developer.cisco.com/meraki/api-v1/#!update-organization-iam-admin-role
+
+        - organizationId (string): Organization ID
+        - roleId (string): Role ID
+        - name (string): Name of the custom role
+        - description (string): Description of the custom role
+        - permissions (array): Allowed permissions are: appliance_read, appliance_write, switch_read, switch_write, wireless_read, wireless_write, firewall:deny, firewall:read, firewall:write, content_filtering:deny, content_filtering:read, content_filtering:write, threat_protection:deny, threat_protection:read, threat_protection:write, ssids:deny, ssids:read, ssids:write, client_vpn:deny, client_vpn:read, client_vpn:write, camera:deny, camera:read, camera:write, switch_list:deny, switch_list:read, switch_list:write, switch_ports:deny, switch_ports:read, switch_ports:write, switch_access_policies:deny, switch_access_policies:read, switch_access_policies:write, switch_settings:deny, switch_settings:read, switch_settings:write, workflows:read, workflows:write, workflows:deny, workflows:execute, sase:read, sase:write, sase:deny, licensing:read, licensing:write, licensing:deny
+        """
+
+        kwargs.update(locals())
+
+        organizationId = urllib.parse.quote(organizationId, safe="")
+        roleId = urllib.parse.quote(roleId, safe="")
+        resource = f"/organizations/{organizationId}/iam/admin/roles/{roleId}"
+
+        body_params = [
+            "name",
+            "description",
+            "permissions",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "update",
             "body": payload,
         }
         return action
@@ -4225,8 +4329,8 @@ class ActionBatchOrganizations:
         https://developer.cisco.com/meraki/api-v1/#!create-organization-routing-vrf
 
         - organizationId (string): Organization ID
-        - name (string): The name of the VRF (Virtual Routing and Forwarding)
-        - description (string): Description of the VRF (Virtual Routing and Forwarding)
+        - name (string): The name of the VRF. It must be unique within the organization, contain no whitespace, and contain at most 32 characters. 'Default' and 'Mgmt-vrf' are reserved names. The existing 'Default' VRF and system-managed 'Mgmt-vrf' VRF can be returned by the GET operation, but neither can be updated by the PUT operation.
+        - description (string): The description of the VRF. It can contain at most 255 characters.
         - autoRd (boolean): Whether the VRF is auto RD
         - routeDistinguisher (string): RD (Route Distinguisher) for the VRF (Virtual Routing and Forwarding)
         - routeTargets (object): Import and export route targets for the VRF
@@ -4256,13 +4360,13 @@ class ActionBatchOrganizations:
 
     def updateOrganizationRoutingVrf(self, organizationId: str, vrfId: str, **kwargs):
         """
-        **Update an organization-wide VRF (Virtual Routing and Forwarding)**
+        **Update an organization-wide VRF (Virtual Routing and Forwarding). The 'default' VRF and system-managed 'Mgmt-vrf' can be returned by the GET operation, but neither can be updated.**
         https://developer.cisco.com/meraki/api-v1/#!update-organization-routing-vrf
 
         - organizationId (string): Organization ID
         - vrfId (string): Vrf ID
-        - name (string): The name of the VRF (Virtual Routing and Forwarding)
-        - description (string): Description of the VRF (Virtual Routing and Forwarding)
+        - name (string): The name of the VRF. It must be unique within the organization, contain no whitespace, and contain at most 32 characters. 'Default' and 'Mgmt-vrf' are reserved names. The existing 'Default' VRF and system-managed 'Mgmt-vrf' VRF can be returned by the GET operation, but neither can be updated by the PUT operation.
+        - description (string): The description of the VRF. It can contain at most 255 characters.
         - autoRd (boolean): Whether the VRF is auto RD
         - routeDistinguisher (string): RD (Route Distinguisher) for the VRF (Virtual Routing and Forwarding)
         - routeTargets (object): Import and export route targets for the VRF
@@ -4293,7 +4397,7 @@ class ActionBatchOrganizations:
 
     def deleteOrganizationRoutingVrf(self, organizationId: str, vrfId: str):
         """
-        **Delete a VRF (Virtual Routing and Forwarding) from a organization**
+        **Delete a VRF (Virtual Routing and Forwarding) from an organization. The default VRF and Mgmt-vrf cannot be deleted. A VRF managed by a switch fabric cannot be deleted directly. A WAN appliance VRF cannot be deleted while a network configuration references it. Other restrictive resource references can also prevent deletion.**
         https://developer.cisco.com/meraki/api-v1/#!delete-organization-routing-vrf
 
         - organizationId (string): Organization ID
@@ -4410,7 +4514,7 @@ class ActionBatchOrganizations:
 
     def updateOrganizationSaseSite(self, organizationId: str, siteId: str, **kwargs):
         """
-        **Update the configuration for a site. Currently, only supports updating default route enablement.**
+        **Update site routing with legacy default route enablement or an available spoke routing mode.**
         https://developer.cisco.com/meraki/api-v1/#!update-organization-sase-site
 
         - organizationId (string): Organization ID

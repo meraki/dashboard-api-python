@@ -367,6 +367,81 @@ class ActionBatchAppliance:
         }
         return action
 
+    def updateNetworkApplianceFirewallOneToManyNatRules(self, networkId: str, rules: list, **kwargs):
+        """
+        **Set the 1:Many NAT mapping rules for an MX network**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-firewall-one-to-many-nat-rules
+
+        - networkId (string): Network ID
+        - rules (array): An array of 1:Many nat rules
+        """
+
+        kwargs = locals()
+
+        networkId = urllib.parse.quote(networkId, safe="")
+        resource = f"/networks/{networkId}/appliance/firewall/oneToManyNatRules"
+
+        body_params = [
+            "rules",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "update",
+            "body": payload,
+        }
+        return action
+
+    def updateNetworkApplianceFirewallOneToOneNatRules(self, networkId: str, rules: list, **kwargs):
+        """
+        **Set the 1:1 NAT mapping rules for an MX network**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-firewall-one-to-one-nat-rules
+
+        - networkId (string): Network ID
+        - rules (array): An array of 1:1 nat rules
+        """
+
+        kwargs = locals()
+
+        networkId = urllib.parse.quote(networkId, safe="")
+        resource = f"/networks/{networkId}/appliance/firewall/oneToOneNatRules"
+
+        body_params = [
+            "rules",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "update",
+            "body": payload,
+        }
+        return action
+
+    def updateNetworkApplianceFirewallPortForwardingRules(self, networkId: str, rules: list, **kwargs):
+        """
+        **Update the port forwarding rules for an MX network**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-firewall-port-forwarding-rules
+
+        - networkId (string): Network ID
+        - rules (array): An array of port forwarding params
+        """
+
+        kwargs = locals()
+
+        networkId = urllib.parse.quote(networkId, safe="")
+        resource = f"/networks/{networkId}/appliance/firewall/portForwardingRules"
+
+        body_params = [
+            "rules",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "update",
+            "body": payload,
+        }
+        return action
+
     def updateNetworkApplianceFirewallSettings(self, networkId: str, **kwargs):
         """
         **Update the firewall settings for this network**
@@ -1742,14 +1817,14 @@ class ActionBatchAppliance:
 
     def updateNetworkApplianceVpnSiteToSiteVpn(self, networkId: str, mode: str, **kwargs):
         """
-        **Update the site-to-site VPN settings of an MX network or configuration template in NAT mode. Unacknowledged warnings return 400 Bad Request with retry guidance in errors and the warnings in confirmations. Review the warnings returned in confirmations, then retry with confirmed: true to accept them. Fatal errors must be corrected before retrying.**
+        **Update the site-to-site VPN settings of an MX network or configuration template in NAT mode. MX spokes may use MX hubs or Catalyst Router hubs, but cannot mix platforms; Catalyst Router spokes cannot use MX hubs. A Catalyst network selected as a hub must already be configured as a site-to-site VPN hub, or the request returns `MX spokes can only use Catalyst networks configured as site-to-site VPN hubs.` For MX-to-Catalyst relationships, both networks must support site-to-site VPN, run firmware 27.1.1 or later, have interop enabled, and be ready for configuration deployment. Catalyst hub network IDs use the existing `hubs` array; fields such as `confirmed` and `natTraversal` retain their existing semantics. Configure per-VRF default-route selection with the separate site-to-site VPN hub VRF mapping endpoint. When `confirmed` is false and a request requires acknowledgement, it returns 400 Bad Request with retry guidance in `errors` and warnings in `confirmations`. Review the warnings, then retry with `confirmed: true`. Fatal errors must be corrected before retrying.**
         https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-vpn-site-to-site-vpn
 
         - networkId (string): Network ID
         - mode (string): The site-to-site VPN mode. Can be one of 'none', 'spoke' or 'hub'
         - confirmed (boolean): Whether to accept the confirmation warnings for these changes. Defaults to true, which accepts confirmation warnings and preserves the existing update behavior. Set to false to opt in to confirmation warnings. Review the warnings returned in confirmations, then retry with confirmed: true to accept them. Fatal errors must be corrected before retrying.
         - natTraversal (object): NAT traversal settings. Omit to leave the existing setting unchanged.
-        - hubs (array): The list of VPN hubs, in order of preference. In spoke mode, at least 1 hub is required.
+        - hubs (array): The list of VPN hubs, in order of preference. In spoke mode, at least 1 hub is required. When updating an existing MX spoke that remains in spoke mode, omit hubs to keep its saved hubs. An explicit empty list is not equivalent to omission and is rejected in spoke mode. When switching to spoke mode, provide at least 1 hub. MX spokes may use MX hubs only or Catalyst Router hubs only; mixed-platform hub lists are unsupported.
         - subnets (array): The list of local VPN subnets and their VPN presence. VLAN entries include vlanId and subnetting where applicable. When the corresponding NFO is enabled, NAT settings are returned for every VLAN; non-VLAN entries omit vlanId, subnetting, and nat.legacy.
         - peerSgtCapable (boolean): Whether or not Peer SGT is enabled for traffic to this VPN peer.
         - sgt (object): Security Group Tag settings for the VPN peer.
