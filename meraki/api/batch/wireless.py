@@ -1074,7 +1074,7 @@ class ActionBatchWireless:
         - radiusProxyEnabled (boolean): If true, Meraki devices will proxy RADIUS messages through the Meraki cloud to the configured RADIUS auth and accounting servers.
         - radiusTestingEnabled (boolean): If true, Meraki devices will periodically send Access-Request messages to configured RADIUS servers using identity 'meraki_8021x_test' to ensure that the RADIUS servers are reachable.
         - radiusCalledStationId (string): The template of the called station identifier to be used for RADIUS (ex. $NODE_MAC$:$VAP_NUM$).
-        - radiusAuthenticationNasId (string): The NAS identifier to use for RADIUS authentication. With 802.11r enabled or adaptive, use $NODE_MAC$, $VAP_NUM$, $VAP_NAME$, and/or custom text. The complete rendered NAS identifier must be 1–48 bytes.
+        - radiusAuthenticationNasId (string): The NAS identifier to use for RADIUS authentication. With 802.11r enabled or adaptive, NAS IDs without Campus Gateway identifiers must use $NODE_MAC$, $VAP_NUM$, $VAP_NAME$, and/or custom text, and render to 1–48 bytes. When the Campus Gateway NAS ID feature is enabled on supported MR 33.2 or later firmware, SSIDs in Campus Gateway IP assignment mode can use <:cg_name>, <:cg_ip>, and <:cg_mac>. The 48-byte save validation does not apply to those templates.
         - radiusServerTimeout (integer): The amount of time for which a RADIUS client waits for a reply from the RADIUS server (must be between 1-10 seconds).
         - radiusServerAttemptsLimit (integer): The maximum number of transmit attempts after which a RADIUS server is failed over (must be between 1-5).
         - radiusFallbackEnabled (boolean): Whether or not higher priority RADIUS servers should be retried after 60 seconds.
@@ -1844,7 +1844,7 @@ class ActionBatchWireless:
         - redirectUrl (string): The custom redirect URL where the users will go after the splash page.
         - useRedirectUrl (boolean): The Boolean indicating whether the the user will be redirected to the custom redirect URL after the splash page. A custom redirect URL must be set if this is true.
         - welcomeMessage (string): The welcome message for the users on the splash page.
-        - language (string): Language of splash page.
+        - language (string): The two-letter ISO 639-1 splash page language code. Uppercase and lowercase codes are accepted; responses use lowercase. Omitting this field preserves the current language. An unsupported code returns HTTP 400.
         - userConsent (object): User consent settings
         - themeId (string): The id of the selected splash theme.
         - splashLogo (object): The logo used in the splash page.
@@ -1888,6 +1888,26 @@ class ActionBatchWireless:
                 "SV",
                 "UK",
                 "ZH",
+                "da",
+                "de",
+                "el",
+                "en",
+                "es",
+                "fi",
+                "fr",
+                "gl",
+                "it",
+                "ja",
+                "ko",
+                "nl",
+                "no",
+                "pl",
+                "pt",
+                "ru",
+                "sk",
+                "sv",
+                "uk",
+                "zh",
             ]
             assert kwargs["language"] in options, (
                 f'''"language" cannot be "{kwargs["language"]}", & must be set to one of: {options}'''
@@ -1922,6 +1942,35 @@ class ActionBatchWireless:
             "billing",
             "sentryEnrollment",
             "selfRegistration",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "update",
+            "body": payload,
+        }
+        return action
+
+    def updateNetworkWirelessSsidTimeouts(self, number: int, networkId: str, **kwargs):
+        """
+        **Update client timeout settings for an SSID. Omitted fields are left unchanged. Requires MR 33.2 or newer.**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-wireless-ssid-timeouts
+
+        - number (integer): SSID number. Valid values are 0-14.
+        - networkId (string): Network ID
+        - idle (object): Client idle timeout configuration for this SSID.
+        - session (object): Client session timeout configuration for this SSID.
+        """
+
+        kwargs.update(locals())
+
+        number = urllib.parse.quote(number, safe="")
+        networkId = urllib.parse.quote(networkId, safe="")
+        resource = f"/networks/{networkId}/wireless/ssids/{number}/timeouts"
+
+        body_params = [
+            "idle",
+            "session",
         ]
         payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
         action = {
