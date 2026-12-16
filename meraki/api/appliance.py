@@ -2383,7 +2383,7 @@ class Appliance:
 
     def getNetworkApplianceTrafficShapingCustomPerformanceClasses(self, networkId: str):
         """
-        **List all custom performance classes for an MX network**
+        **List all custom performance classes for an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!get-network-appliance-traffic-shaping-custom-performance-classes
 
         - networkId (string): Network ID
@@ -2400,7 +2400,7 @@ class Appliance:
 
     def createNetworkApplianceTrafficShapingCustomPerformanceClass(self, networkId: str, name: str, **kwargs):
         """
-        **Add a custom performance class for an MX network**
+        **Add a custom performance class for an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!create-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID
@@ -2439,7 +2439,7 @@ class Appliance:
 
     def getNetworkApplianceTrafficShapingCustomPerformanceClass(self, networkId: str, customPerformanceClassId: str):
         """
-        **Return a custom performance class for an MX network**
+        **Return a custom performance class for an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!get-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID
@@ -2460,7 +2460,7 @@ class Appliance:
         self, networkId: str, customPerformanceClassId: str, **kwargs
     ):
         """
-        **Update a custom performance class for an MX network**
+        **Update a custom performance class for an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID
@@ -2501,7 +2501,7 @@ class Appliance:
 
     def deleteNetworkApplianceTrafficShapingCustomPerformanceClass(self, networkId: str, customPerformanceClassId: str):
         """
-        **Delete a custom performance class from an MX network**
+        **Delete a custom performance class from an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!delete-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID
@@ -4782,6 +4782,7 @@ class Appliance:
         - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 200. Default is 50.
         - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - networkIds (array): Optional parameter to filter the results by network IDs.
         - wanTrafficUplinkPreferences (array): policies with respective traffic filters for an MX network
         """
 
@@ -4798,11 +4799,13 @@ class Appliance:
             "perPage",
             "startingAfter",
             "endingBefore",
+            "networkIds",
             "wanTrafficUplinkPreferences",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
         array_params = [
+            "networkIds",
             "wanTrafficUplinkPreferences",
         ]
         for k, v in kwargs.items():
@@ -4924,27 +4927,29 @@ class Appliance:
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
-    def httpsiOrganizationApplianceSecurity(self, organizationId: str):
+    def getOrganizationApplianceSecurityHttpsi(self, organizationId: str):
         """
         **Retrieve the HTTPS Inspection state for all security appliances in an organization.**
-        https://developer.cisco.com/meraki/api-v1/#!httpsi-organization-appliance-security
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-appliance-security-httpsi
 
         - organizationId (string): Organization ID
         """
 
         metadata = {
-            "tags": ["appliance", "configure", "security"],
-            "operation": "httpsiOrganizationApplianceSecurity",
+            "tags": ["appliance", "configure", "security", "httpsi"],
+            "operation": "getOrganizationApplianceSecurityHttpsi",
         }
         organizationId = urllib.parse.quote(str(organizationId), safe="")
         resource = f"/organizations/{organizationId}/appliance/security/httpsi"
 
         return self._session.get(metadata, resource)
 
-    def certificatesOrganizationApplianceSecurityHttpsi(self, organizationId: str, contents: str, serials: list, **kwargs):
+    def createOrganizationApplianceSecurityHttpsiCertificate(
+        self, organizationId: str, contents: str, serials: list, **kwargs
+    ):
         """
         **Upload an HTTPS Inspection certificate to MX devices in the same organization**
-        https://developer.cisco.com/meraki/api-v1/#!certificates-organization-appliance-security-httpsi
+        https://developer.cisco.com/meraki/api-v1/#!create-organization-appliance-security-httpsi-certificate
 
         - organizationId (string): Organization ID
         - contents (string): The private key and certificate used to inspect HTTPS traffic. The certificate must be in .pem format.
@@ -4954,8 +4959,8 @@ class Appliance:
         kwargs = locals()
 
         metadata = {
-            "tags": ["appliance", "configure", "security", "httpsi"],
-            "operation": "certificatesOrganizationApplianceSecurityHttpsi",
+            "tags": ["appliance", "configure", "security", "httpsi", "certificates"],
+            "operation": "createOrganizationApplianceSecurityHttpsiCertificate",
         }
         organizationId = urllib.parse.quote(str(organizationId), safe="")
         resource = f"/organizations/{organizationId}/appliance/security/httpsi/certificates"
@@ -4971,7 +4976,7 @@ class Appliance:
             invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
             if invalid and self._session._logger:
                 self._session._logger.warning(
-                    f"certificatesOrganizationApplianceSecurityHttpsi: ignoring unrecognized kwargs: {invalid}"
+                    f"createOrganizationApplianceSecurityHttpsiCertificate: ignoring unrecognized kwargs: {invalid}"
                 )
 
         return self._session.post(metadata, resource, payload)

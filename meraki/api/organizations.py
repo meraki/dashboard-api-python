@@ -2585,13 +2585,14 @@ class Organizations:
 
     def getOrganizationAssuranceClientsEvents(self, organizationId: str, clientId: str, networkId: str, **kwargs):
         """
-        **Given a client, get all alerts and events for a given timespan**
+        **Given a client, get alerts and events for a given timespan, optionally limited to one source.**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-assurance-clients-events
 
         - organizationId (string): Organization ID
         - clientId (string): ID of client to query
         - networkId (string): Network ID where client is connected
         - filter (array): Optional parameter to filter by issue
+        - source (string): Optional event source: healthAlerts, nodeEventLogs, clientTimeline, or applicationEvents. Omit or leave empty to include all sources.
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
         - t1 (string): The end of the timespan for the data. t1 can be a maximum of 14 days after t0.
         - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be less than or equal to 14 days. The default is 2 hours.
@@ -2608,6 +2609,7 @@ class Organizations:
 
         query_params = [
             "filter",
+            "source",
             "clientId",
             "networkId",
             "t0",
@@ -5707,6 +5709,155 @@ class Organizations:
 
         return self._session.get(metadata, resource, params)
 
+    def getOrganizationDevicesCatalystCenterDeviceList(self, organizationId: str, total_pages=1, direction="next", **kwargs):
+        """
+        **Lists devices for a Catalyst Center organization.**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-catalyst-center-device-list
+
+        - organizationId (string): Organization ID
+        - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
+        - direction (string): direction to paginate, either "next" (default) or "prev" page
+        - perPage (integer): Number of devices to return. Defaults to 10; maximum is 500.
+        - startingAfter (integer): 1-based index of the first device to return. Defaults to 1. For the next page, add perPage to the previous startingAfter value.
+        - sortBy (string): Field to sort by: overallHealth, hostname, managementIpAddress, deviceType, platformId, serial, macAddress, site, reachability, deviceRole, manageability, imageVersion, compliance, or vendor.
+        - sortOrder (string): Sort direction: asc or desc. Defaults to desc.
+        - overallHealth (string): Health band filter: good, fair, poor, or unknown.
+        - hostname (string): Filter by device hostname.
+        - managementIpAddress (string): Filter by management IP address.
+        - deviceType (string): Device family filter: routers, switches and hubs, wireless controller, unified ap, wireless sensor, or Meraki Access Point.
+        - platformId (string): Filter by device platform identifier.
+        - serial (string): Filter by device serial number.
+        - macAddress (string): Filter by device MAC address.
+        - site (string): Filter by Catalyst Center site hierarchy.
+        - reachability (string): Reachability filter: reachable or unreachable.
+        - deviceRole (string): Device role filter: unknown, access, border router, distribution, or core.
+        - manageability (string): Manageability filter: managed, unmanaged, managed with errors, or Syncing.
+        - imageVersion (string): Filter by software image version.
+        - compliance (string): Compliance filter: ERROR, NOT_APPLICABLE, NOT_COMPLIANT, COMPLIANT, or REMEDIATION_IN_PROGRESS.
+        - vendor (string): Filter by device vendor.
+        - tags (string): Filter by device tag name.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["organizations", "configure", "devices", "catalystCenterDeviceList"],
+            "operation": "getOrganizationDevicesCatalystCenterDeviceList",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/devices/catalystCenterDeviceList"
+
+        query_params = [
+            "perPage",
+            "startingAfter",
+            "sortBy",
+            "sortOrder",
+            "overallHealth",
+            "hostname",
+            "managementIpAddress",
+            "deviceType",
+            "platformId",
+            "serial",
+            "macAddress",
+            "site",
+            "reachability",
+            "deviceRole",
+            "manageability",
+            "imageVersion",
+            "compliance",
+            "vendor",
+            "tags",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        if self._session._validate_kwargs:
+            all_params = query_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"getOrganizationDevicesCatalystCenterDeviceList: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get_pages(metadata, resource, params, total_pages, direction)
+
+    def getOrganizationDevicesCatalystCenterDeviceListCount(self, organizationId: str, **kwargs):
+        """
+        **Returns the number of devices for a Catalyst Center organization matching the supplied filters.**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-catalyst-center-device-list-count
+
+        - organizationId (string): Organization ID
+        - overallHealth (string): Health band filter: good, fair, poor, or unknown.
+        - hostname (string): Filter by device hostname.
+        - managementIpAddress (string): Filter by management IP address.
+        - deviceType (string): Device family filter: routers, switches and hubs, wireless controller, unified ap, wireless sensor, or Meraki Access Point.
+        - platformId (string): Filter by device platform identifier.
+        - serial (string): Filter by device serial number.
+        - macAddress (string): Filter by device MAC address.
+        - site (string): Filter by Catalyst Center site hierarchy.
+        - reachability (string): Reachability filter: reachable or unreachable.
+        - deviceRole (string): Device role filter: unknown, access, border router, distribution, or core.
+        - manageability (string): Manageability filter: managed, unmanaged, managed with errors, or Syncing.
+        - imageVersion (string): Filter by software image version.
+        - compliance (string): Compliance filter: ERROR, NOT_APPLICABLE, NOT_COMPLIANT, COMPLIANT, or REMEDIATION_IN_PROGRESS.
+        - vendor (string): Filter by device vendor.
+        - tags (string): Filter by device tag name.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["organizations", "configure", "devices", "catalystCenterDeviceList", "count"],
+            "operation": "getOrganizationDevicesCatalystCenterDeviceListCount",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/devices/catalystCenterDeviceList/count"
+
+        query_params = [
+            "overallHealth",
+            "hostname",
+            "managementIpAddress",
+            "deviceType",
+            "platformId",
+            "serial",
+            "macAddress",
+            "site",
+            "reachability",
+            "deviceRole",
+            "manageability",
+            "imageVersion",
+            "compliance",
+            "vendor",
+            "tags",
+        ]
+        params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
+
+        if self._session._validate_kwargs:
+            all_params = query_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"getOrganizationDevicesCatalystCenterDeviceListCount: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.get(metadata, resource, params)
+
+    def healthOrganizationDevicesCatalystCenterDeviceListCounts(self, organizationId: str):
+        """
+        **Returns Catalyst Center device counts by reachability and overall health.**
+        https://developer.cisco.com/meraki/api-v1/#!health-organization-devices-catalyst-center-device-list-counts
+
+        - organizationId (string): Organization ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "devices", "catalystCenterDeviceList"],
+            "operation": "healthOrganizationDevicesCatalystCenterDeviceListCounts",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/devices/catalystCenterDeviceList/healthCounts"
+
+        return self._session.get(metadata, resource)
+
     def getOrganizationDevicesCellularDataDevices(self, organizationId: str, total_pages=1, direction="next", **kwargs):
         """
         **List devices eligible for Cellular Data Management profile assignment in this organization**
@@ -6655,7 +6806,7 @@ class Organizations:
         self, organizationId: str, total_pages=1, direction="next", **kwargs
     ):
         """
-        **List terminal command-line interface (CLI) profile provisioning history for devices in an organization**
+        **List command-line interface (CLI) profile provisioning history for devices in an organization**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-cli-profiles-provisioning-history
 
         - organizationId (string): Organization ID
@@ -7072,6 +7223,58 @@ class Organizations:
         resource = f"/organizations/{organizationId}/devices/cli/profiles/{cliProfileId}/draft/publish"
 
         return self._session.post(metadata, resource)
+
+    def analyzeOrganizationDevicesConfigsAnalysis(self, organizationId: str, commands: dict, **kwargs):
+        """
+        **Create a job to analyze a Catalyst switch configuration**
+        https://developer.cisco.com/meraki/api-v1/#!analyze-organization-devices-configs-analysis
+
+        - organizationId (string): Organization ID
+        - commands (object): CLI configuration to analyze (maximum size 2,097,152 UTF-8 bytes). Supply commands.text and preserve line breaks and indentation.
+        """
+
+        kwargs = locals()
+
+        metadata = {
+            "tags": ["organizations", "configure", "devices", "configs", "analysis"],
+            "operation": "analyzeOrganizationDevicesConfigsAnalysis",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/devices/configs/analysis/analyze"
+
+        body_params = [
+            "commands",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(
+                    f"analyzeOrganizationDevicesConfigsAnalysis: ignoring unrecognized kwargs: {invalid}"
+                )
+
+        return self._session.post(metadata, resource, payload)
+
+    def getOrganizationDevicesConfigsAnalysisJobStatus(self, organizationId: str, jobId: str):
+        """
+        **Get the status of a Catalyst switch configuration analysis**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-configs-analysis-job-status
+
+        - organizationId (string): Organization ID
+        - jobId (string): Job ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "devices", "configs", "analysis", "statuses"],
+            "operation": "getOrganizationDevicesConfigsAnalysisJobStatus",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        jobId = urllib.parse.quote(str(jobId), safe="")
+        resource = f"/organizations/{organizationId}/devices/configs/analysis/statuses/{jobId}"
+
+        return self._session.get(metadata, resource)
 
     def createOrganizationDevicesControllerMigration(self, organizationId: str, serials: list, target: str, **kwargs):
         """
@@ -8132,15 +8335,16 @@ class Organizations:
 
     def getOrganizationDevicesSoftwareMaintenanceUpdates(self, organizationId: str, total_pages=1, direction="next", **kwargs):
         """
-        **Get available Software Maintenance Updates (SMUs) for an organization**
+        **List compatible Software Maintenance Updates (SMUs) for an organization**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-software-maintenance-updates
 
         - organizationId (string): Organization ID
         - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
         - direction (string): direction to paginate, either "next" (default) or "prev" page
         - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 1000. Default is 100.
-        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
-        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - startingAfter (string): A token used by the server to indicate the start of the page. Follow one link from the HTTP Link header per request. Sending both startingAfter and endingBefore returns HTTP 400.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Follow one link from the HTTP Link header per request. Sending both startingAfter and endingBefore returns HTTP 400.
+        - updateIds (array): Return updates whose updateId exactly matches any of the supplied IDs. Use IDs as returned by the API. Updates outside the caller's catalog are ignored. Omit to return all available updates. Use repeated bracketed keys: updateIds[]=7482&updateIds[]=7483. Maximum 100 IDs.
         """
 
         kwargs.update(locals())
@@ -8156,11 +8360,20 @@ class Organizations:
             "perPage",
             "startingAfter",
             "endingBefore",
+            "updateIds",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
+        array_params = [
+            "updateIds",
+        ]
+        for k, v in kwargs.items():
+            if k.strip() in array_params:
+                params[f"{k.strip()}[]"] = kwargs[f"{k}"]
+                params.pop(k.strip())
+
         if self._session._validate_kwargs:
-            all_params = query_params
+            all_params = query_params + array_params
             invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
             if invalid and self._session._logger:
                 self._session._logger.warning(
@@ -8173,16 +8386,17 @@ class Organizations:
         self, organizationId: str, total_pages=1, direction="next", **kwargs
     ):
         """
-        **Get available software maintenance updates (SMUs) by network in an organization**
+        **List compatible Software Maintenance Updates (SMUs) by network in an organization**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-software-maintenance-updates-by-network
 
         - organizationId (string): Organization ID
         - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
         - direction (string): direction to paginate, either "next" (default) or "prev" page
         - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 100. Default is 10.
-        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
-        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
-        - networkIds (array): Filter by up to 100 network IDs. Use repeated bracketed keys: networkIds[]=N_1&networkIds[]=N_2. Omit to include all accessible networks in the organization. Only accessible requested networks are returned. If no requested network is accessible, the response is 200 with items: [].
+        - startingAfter (string): A token used by the server to indicate the start of the page. Follow one link from the HTTP Link header per request. Sending both startingAfter and endingBefore returns HTTP 400.
+        - endingBefore (string): A token used by the server to indicate the end of the page. Follow one link from the HTTP Link header per request. Sending both startingAfter and endingBefore returns HTTP 400.
+        - networkIds (array): Filter by up to 100 network IDs. Use repeated bracketed keys: networkIds[]=N_1&networkIds[]=N_2. Omit to include all qualifying networks in the organization. A network qualifies if the caller can read a component with a supported campusGateway or switch device. If the caller has network read access in the organization but none of the requested networks qualify, the response is 200 with items: [].
+        - updateIds (array): Return updates whose updateId exactly matches any of the supplied IDs. Use IDs as returned by the API. The API applies this filter before the per-network update limit. Qualifying networks with no matching updates return updates: []. The API paginates and counts qualifying networks. Omit to return available updates up to the per-network limit. Use repeated bracketed keys: updateIds[]=7482&updateIds[]=7483. Maximum 100 IDs.
         """
 
         kwargs.update(locals())
@@ -8199,11 +8413,13 @@ class Organizations:
             "startingAfter",
             "endingBefore",
             "networkIds",
+            "updateIds",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
         array_params = [
             "networkIds",
+            "updateIds",
         ]
         for k, v in kwargs.items():
             if k.strip() in array_params:
@@ -8399,7 +8615,7 @@ class Organizations:
         self, organizationId: str, total_pages=1, direction="next", **kwargs
     ):
         """
-        **Returns details about software updates for networks within an organization.**
+        **Returns details about software updates for networks within an organization**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-software-updates-overviews-by-network
 
         - organizationId (string): Organization ID
@@ -8416,12 +8632,12 @@ class Organizations:
         - productTypes (array): Limit the list of product types included for each network
         - networkName (string): Limit the list of networks to those whose name contains the given search string.
         - versionIds (array): Limit the list of networks to those that are currently on one of the provided version IDs.
-        - firmwareStatus (string): Limit the list of networks to those whose current firmware version has the specified end-of-support status.
-        - firmwareType (string): Limit the list of networks to those whose current firmware version has the specified release type.
+        - firmwareStatus (array): Limit the list of networks to those whose current firmware version has any of the specified end-of-support statuses. Values use inclusive OR.
+        - firmwareType (array): Limit the list of networks to those whose current firmware version has any of the specified release types. Values use inclusive OR.
         - upgradeDependencyIds (array): Limit the list of networks to those that belong to one of the provided upgrade dependencies.
         - updateAvailable (boolean): Limit the list of networks by update availability.
-        - updateStatus (string): Limit the list of networks to those that contain an upgrade target with the specified Upgrade status.
-        - templateRole (string): Limit the list of networks by config template role: non-template only, templates only, or templates and bound networks.
+        - updateStatus (array): Limit the list of networks to those that contain an upgrade target with any of the specified Upgrade statuses. Values use inclusive OR.
+        - templateRole (array): Limit the list of networks by any of the specified config template roles: non-template only, templates only, or templates and bound networks. Values use inclusive OR.
         """
 
         kwargs.update(locals())
@@ -8440,9 +8656,10 @@ class Organizations:
                 "lastUpgrade",
                 "networkGroup",
                 "networkName",
-                "networkType",
+                "productType",
                 "scheduledTime",
                 "scheduledUpgradeVersion",
+                "updateStatus",
                 "upgradeDependency",
             ]
             assert kwargs["sortKey"] in options, (
@@ -8452,26 +8669,6 @@ class Organizations:
             options = ["cloud", "local"]
             assert kwargs["configSource"] in options, (
                 f'''"configSource" cannot be "{kwargs["configSource"]}", & must be set to one of: {options}'''
-            )
-        if "firmwareStatus" in kwargs:
-            options = ["critical", "good", "warning"]
-            assert kwargs["firmwareStatus"] in options, (
-                f'''"firmwareStatus" cannot be "{kwargs["firmwareStatus"]}", & must be set to one of: {options}'''
-            )
-        if "firmwareType" in kwargs:
-            options = ["beta", "candidate", "stable"]
-            assert kwargs["firmwareType"] in options, (
-                f'''"firmwareType" cannot be "{kwargs["firmwareType"]}", & must be set to one of: {options}'''
-            )
-        if "updateStatus" in kwargs:
-            options = ["completed", "failed", "in progress", "no upgrade scheduled", "scheduled"]
-            assert kwargs["updateStatus"] in options, (
-                f'''"updateStatus" cannot be "{kwargs["updateStatus"]}", & must be set to one of: {options}'''
-            )
-        if "templateRole" in kwargs:
-            options = ["bound-templates", "non-template", "templates"]
-            assert kwargs["templateRole"] in options, (
-                f'''"templateRole" cannot be "{kwargs["templateRole"]}", & must be set to one of: {options}'''
             )
 
         metadata = {
@@ -8507,7 +8704,11 @@ class Organizations:
             "networkGroupIds",
             "productTypes",
             "versionIds",
+            "firmwareStatus",
+            "firmwareType",
             "upgradeDependencyIds",
+            "updateStatus",
+            "templateRole",
         ]
         for k, v in kwargs.items():
             if k.strip() in array_params:
@@ -10449,7 +10650,7 @@ class Organizations:
         - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         - usedState (string): Filter results by used or unused inventory. Accepted values are 'used' or 'unused'.
-        - search (string): Search for devices in inventory based on serial number, mac address, or model.
+        - search (string): Search inventory by case-insensitive literal substring in serial number/cloud ID, MAC address, model, device name, country, order number, Catalyst identifiers, or network name. Percent signs, underscores, backslashes and whitespace match literally. Trial ID matching requires trial inventory to be enabled for the organization. Requests outside a Dashboard session also require alpha API access for that organization.
         - macs (array): Search for devices in inventory based on mac addresses.
         - networkIds (array): Search for devices in inventory based on network ids. Use explicit 'null' value to get available devices only.
         - serials (array): Search for devices in inventory based on serials.

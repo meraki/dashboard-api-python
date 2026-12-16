@@ -440,9 +440,9 @@ class Wireless:
         https://developer.cisco.com/meraki/api-v1/#!update-device-wireless-radio-settings
 
         - serial (string): Serial
-        - rfProfileId (string): The ID of an RF profile to assign to the device. If the value of this parameter is null, the appropriate basic RF profile (indoor or outdoor) will be assigned to the device. Assigning an RF profile will clear ALL manually configured overrides on the device (channel width, channel, power).
-        - twoFourGhzSettings (object): Manual radio settings for 2.4 GHz.
-        - fiveGhzSettings (object): Manual radio settings for 5 GHz.
+        - rfProfileId (string): The ID of an RF profile to assign to the device. Omitting this parameter leaves the assigned RF profile unchanged. If the value of this parameter is null, the appropriate basic RF profile (indoor or outdoor) will be assigned to the device. Passing rfProfileId (including null) clears ALL manually configured overrides on the device (channel width, channel, power) before applying any overrides provided in the same request.
+        - twoFourGhzSettings (object): Manual radio settings for 2.4 GHz. Omitting a field inside twoFourGhzSettings resets that field to auto (same as passing null).
+        - fiveGhzSettings (object): Manual radio settings for 5 GHz. Omitting a field inside fiveGhzSettings resets that field to auto (same as passing null).
         """
 
         kwargs.update(locals())

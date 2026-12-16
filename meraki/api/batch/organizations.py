@@ -1509,6 +1509,31 @@ class ActionBatchOrganizations:
         }
         return action
 
+    def analyzeOrganizationDevicesConfigsAnalysis(self, organizationId: str, commands: dict, **kwargs):
+        """
+        **Create a job to analyze a Catalyst switch configuration. Submit up to 2,097,152 UTF-8 bytes of CLI text. Use the returned job ID to poll for the result.**
+        https://developer.cisco.com/meraki/api-v1/#!analyze-organization-devices-configs-analysis
+
+        - organizationId (string): Organization ID
+        - commands (object): CLI configuration to analyze (maximum size 2,097,152 UTF-8 bytes). Supply commands.text and preserve line breaks and indentation.
+        """
+
+        kwargs = locals()
+
+        organizationId = urllib.parse.quote(organizationId, safe="")
+        resource = f"/organizations/{organizationId}/devices/configs/analysis/analyze"
+
+        body_params = [
+            "commands",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "analyze",
+            "body": payload,
+        }
+        return action
+
     def createOrganizationDevicesControllerMigration(self, organizationId: str, serials: list, target: str, **kwargs):
         """
         **Migrate devices to another controller or management mode**
@@ -3115,8 +3140,13 @@ class ActionBatchOrganizations:
         disabled request stores a `DISABLED` intent without starting realization.
         A successful response records the desired state but does not guarantee
         that reconciliation has begun. Each side can contain at most one
-        `tags` selector. Enabled Meraki-to-Meraki pairs are rejected, while
-        disabled intents skip that topology check.**
+        `tags` selector. Enabled Meraki-to-Meraki pairs are rejected unless at
+        least one Site explicitly selects zero subnets. Disabled intents skip
+        the topology check.
+        To create an empty Meraki Site selection, set
+        `emptySubnetSelection: true`.
+        `false`, or omission of `emptySubnetSelection`, selects the whole Site,
+        including future subnets.**
                 https://developer.cisco.com/meraki/api-v1/#!create-ztr-intent
 
                 - organizationId (string): Organization ID

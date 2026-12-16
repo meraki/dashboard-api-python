@@ -12,7 +12,7 @@ class ActionBatchNac:
 
         - organizationId (string): Organization ID
         - trustedCertificateId (string): ID of the CRL issuer
-        - crlBody (string): CRL content in PEM format or base64-encoded DER. Required when the access-manager-crl-ui flag is enabled.
+        - crlBody (string): CRL content in PEM format or base64-encoded DER.
         - fileName (string): Original filename supplied by the browser
         """
 
@@ -162,7 +162,7 @@ class ActionBatchNac:
         - organizationId (string): Organization ID
         - clientIds (array): List of clients ids to apply the bulk edit operation on.
         - description (string): User provided description to be applied on the list of clients provided
-        - ipsk (string): Per-client Identity Pre-Shared Key (iPSK) passphrase to apply to all selected clients (8-63 printable ASCII characters). Only accepted when the access-manager-ipsk-per-client feature flag is enabled; omit when the flag is disabled. Send an empty string to clear the passphrase. Omit the field to leave existing passphrases unchanged.
+        - ipsk (string): Per-client Identity Pre-Shared Key (iPSK) passphrase to apply to all selected clients (8-63 printable ASCII characters). Accepted on client create and update operations. Send an empty string to clear the passphrase. Omit the field to leave existing passphrases unchanged.
         - groups (object): Client group information to be applied on the list of clients provided
         """
 
@@ -189,7 +189,7 @@ class ActionBatchNac:
         self, organizationId: str, contents: str, updateClients: bool, createClientGroups: bool, **kwargs
     ):
         """
-        **Bulk upload of clients, client groups and their associations for the organization. CSV columns: MAC Address, Endpoint device group, Description, and an optional IPSK column for per-client Identity Pre-Shared Key (iPSK) passphrases. The IPSK column is only accepted when the access-manager-ipsk-per-client feature flag is enabled; omit the column when the flag is disabled. When the IPSK column is present, provide a valid passphrase (8-63 printable ASCII characters) per row to set or update it; leave the cell blank to skip setting a passphrase for that row. The response echoes errored rows in Base64 CSV format for troubleshooting; IPSK column values are never returned in the response.**
+        **Bulk upload of clients, client groups and their associations for the organization. CSV columns: MAC Address, Endpoint device group, Description, and an optional IPSK column for per-client Identity Pre-Shared Key (iPSK) passphrases. When the IPSK column is present, provide a valid passphrase (8-63 printable ASCII characters) per row to set or update it; leave the cell blank to skip setting a passphrase for that row. The response echoes errored rows in Base64 CSV format for troubleshooting; IPSK column values are never returned in the response.**
         https://developer.cisco.com/meraki/api-v1/#!create-organization-nac-clients-bulk-upload
 
         - organizationId (string): Organization ID
@@ -309,7 +309,7 @@ class ActionBatchNac:
         - uuid (string): Universally unique identifier of the client
         - userDetails (array): List of users of this network client
         - oui (object): Organizationally unique identifier assigned to a vendor of the client
-        - ipsk (string): Per-client Identity Pre-Shared Key (iPSK) passphrase (8-63 printable ASCII characters). Only accepted when the access-manager-ipsk-per-client feature flag is enabled; omit when the flag is disabled. Send an empty string to clear the passphrase. Omit the field to leave any existing passphrase unchanged.
+        - ipsk (string): Per-client Identity Pre-Shared Key (iPSK) passphrase (8-63 printable ASCII characters). Accepted on client create and update operations. Send an empty string to clear the passphrase. Omit the field to leave any existing passphrase unchanged.
         - groups (object): Client group membership changes
         """
 

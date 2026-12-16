@@ -471,7 +471,7 @@ class AsyncDevices:
 
     def getDeviceLiveToolsClientsDisconnect(self, serial: str, id: str):
         """
-        **Return a client disconnect job.**
+        **Return a client disconnect job**
         https://developer.cisco.com/meraki/api-v1/#!get-device-live-tools-clients-disconnect
 
         - serial (string): Serial
@@ -1552,14 +1552,14 @@ class AsyncDevices:
 
         return self._session.get(metadata, resource)
 
-    def createDeviceLiveToolsTraceRoute(self, serial: str, target: str, sourceInterface: str, **kwargs):
+    def createDeviceLiveToolsTraceRoute(self, serial: str, target: str, **kwargs):
         """
-        **Enqueue a job to run trace route in the device**
+        **Enqueue a job to run trace route on a switch or a supported Meraki access point**
         https://developer.cisco.com/meraki/api-v1/#!create-device-live-tools-trace-route
 
         - serial (string): Serial
         - target (string): Destination Host name or address
-        - sourceInterface (string): Source Interface IP address
+        - sourceInterface (string): Source Interface IP address. Required for switches. Meraki access points select the source automatically and do not accept this parameter.
         - callback (object): Details for the callback. Please include either an httpServerId OR url and sharedSecret
         """
 
@@ -1589,7 +1589,7 @@ class AsyncDevices:
 
     def getDeviceLiveToolsTraceRoute(self, serial: str, traceRouteId: str):
         """
-        **Return a trace route job**
+        **Return a trace route job for a switch or a supported Meraki access point**
         https://developer.cisco.com/meraki/api-v1/#!get-device-live-tools-trace-route
 
         - serial (string): Serial
