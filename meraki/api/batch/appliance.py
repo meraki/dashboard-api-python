@@ -1122,7 +1122,7 @@ class ActionBatchAppliance:
 
     def createNetworkApplianceTrafficShapingCustomPerformanceClass(self, networkId: str, name: str, **kwargs):
         """
-        **Add a custom performance class for an MX network**
+        **Add a custom performance class for an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!create-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID
@@ -1155,7 +1155,7 @@ class ActionBatchAppliance:
         self, networkId: str, customPerformanceClassId: str, **kwargs
     ):
         """
-        **Update a custom performance class for an MX network**
+        **Update a custom performance class for an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!update-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID
@@ -1188,7 +1188,7 @@ class ActionBatchAppliance:
 
     def deleteNetworkApplianceTrafficShapingCustomPerformanceClass(self, networkId: str, customPerformanceClassId: str):
         """
-        **Delete a custom performance class from an MX network**
+        **Delete a custom performance class from an MX or Secure Router network**
         https://developer.cisco.com/meraki/api-v1/#!delete-network-appliance-traffic-shaping-custom-performance-class
 
         - networkId (string): Network ID

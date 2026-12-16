@@ -121,6 +121,33 @@ class ActionBatchNetworks:
         }
         return action
 
+    def updateNetworkClient(self, networkId: str, clientId: str, **kwargs):
+        """
+        **Update the client associated with the given identifier.**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-client
+
+        - networkId (string): Network ID
+        - clientId (string): Client ID
+        - notes (string): The client notes, up to 1024 UTF-8 bytes. Send an empty string to clear the note.
+        """
+
+        kwargs.update(locals())
+
+        networkId = urllib.parse.quote(networkId, safe="")
+        clientId = urllib.parse.quote(clientId, safe="")
+        resource = f"/networks/{networkId}/clients/{clientId}"
+
+        body_params = [
+            "notes",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+        action = {
+            "resource": resource,
+            "operation": "update",
+            "body": payload,
+        }
+        return action
+
     def claimNetworkDevices(self, networkId: str, serials: list, **kwargs):
         """
         **Claim devices into a network. (Note: for recently claimed devices, it may take a few minutes for API requests against that device to succeed). This operation can be used up to ten times within a single five minute window.**

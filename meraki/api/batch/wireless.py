@@ -176,9 +176,9 @@ class ActionBatchWireless:
         https://developer.cisco.com/meraki/api-v1/#!update-device-wireless-radio-settings
 
         - serial (string): Serial
-        - rfProfileId (string): The ID of an RF profile to assign to the device. If the value of this parameter is null, the appropriate basic RF profile (indoor or outdoor) will be assigned to the device. Assigning an RF profile will clear ALL manually configured overrides on the device (channel width, channel, power).
-        - twoFourGhzSettings (object): Manual radio settings for 2.4 GHz.
-        - fiveGhzSettings (object): Manual radio settings for 5 GHz.
+        - rfProfileId (string): The ID of an RF profile to assign to the device. Omitting this parameter leaves the assigned RF profile unchanged. If the value of this parameter is null, the appropriate basic RF profile (indoor or outdoor) will be assigned to the device. Passing rfProfileId (including null) clears ALL manually configured overrides on the device (channel width, channel, power) before applying any overrides provided in the same request.
+        - twoFourGhzSettings (object): Manual radio settings for 2.4 GHz. Omitting a field inside twoFourGhzSettings resets that field to auto (same as passing null).
+        - fiveGhzSettings (object): Manual radio settings for 5 GHz. Omitting a field inside fiveGhzSettings resets that field to auto (same as passing null).
         """
 
         kwargs.update(locals())
@@ -2078,12 +2078,14 @@ class ActionBatchWireless:
 
     def createOrganizationWirelessDevicesLiveToolsClientDisconnect(self, organizationId: str, clientId: str, **kwargs):
         """
-        **Enqueue a job to disconnect a client from an AP. This endpoint has a sustained rate limit of one request every five seconds per device, with an allowed burst of five requests.**
-        https://developer.cisco.com/meraki/api-v1/#!create-organization-wireless-devices-live-tools-client-disconnect
+                **Enqueue a job to disconnect a client from an AP. This tool supports Wireless APs and requires write access to the AP's network.
+        This endpoint has a sustained rate limit of one request every five seconds per device, with an allowed burst of five requests. If you receive HTTP 429, wait for the Retry-After interval before retrying.
+        Poll the returned URL or request a webhook callback for the finished job. Callbacks require organization admin access.**
+                https://developer.cisco.com/meraki/api-v1/#!create-organization-wireless-devices-live-tools-client-disconnect
 
-        - organizationId (string): Organization ID
-        - clientId (string): Client ID
-        - callback (object): Details for the callback. Please include either an httpServerId OR url and sharedSecret
+                - organizationId (string): Organization ID
+                - clientId (string): Client ID
+                - callback (object): Details for the callback. Please include either an httpServerId OR url and sharedSecret
         """
 
         kwargs.update(locals())

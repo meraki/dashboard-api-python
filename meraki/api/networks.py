@@ -584,6 +584,39 @@ class Networks:
 
         return self._session.get_pages(metadata, resource, params, total_pages, direction)
 
+    def updateNetworkClient(self, networkId: str, clientId: str, **kwargs):
+        """
+        **Update the client associated with the given identifier.**
+        https://developer.cisco.com/meraki/api-v1/#!update-network-client
+
+        - networkId (string): Network ID
+        - clientId (string): Client ID
+        - notes (string): The client notes, up to 1024 UTF-8 bytes. Send an empty string to clear the note.
+        """
+
+        kwargs.update(locals())
+
+        metadata = {
+            "tags": ["networks", "configure", "clients"],
+            "operation": "updateNetworkClient",
+        }
+        networkId = urllib.parse.quote(str(networkId), safe="")
+        clientId = urllib.parse.quote(str(clientId), safe="")
+        resource = f"/networks/{networkId}/clients/{clientId}"
+
+        body_params = [
+            "notes",
+        ]
+        payload = {k.strip(): v for k, v in kwargs.items() if k.strip() in body_params}
+
+        if self._session._validate_kwargs:
+            all_params = [] + body_params
+            invalid = [k for k in kwargs if k.strip() not in all_params and k != "self"]
+            if invalid and self._session._logger:
+                self._session._logger.warning(f"updateNetworkClient: ignoring unrecognized kwargs: {invalid}")
+
+        return self._session.put(metadata, resource, payload)
+
     def getNetworkClient(self, networkId: str, clientId: str):
         """
         **Return the client associated with the given identifier**

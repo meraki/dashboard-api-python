@@ -4194,7 +4194,7 @@ class Switch:
         - toVersion (object): Destination software version compatible with every selected device. The id field is required.
         - scheduledAt (string): UTC instant at which update execution should begin. Omit to schedule as soon as allowed.
         - storage (object): Storage behavior for the software update. When provided, this object must contain cleanup. Omission does not permit software-image cleanup.
-        - useIssu (boolean): Request ISSU for this upgrade. Defaults to false. True requires the organization ISSU feature flag and an eligible device, peer, and firmware combination. Runtime eligibility is rechecked before activation.
+        - useIssu (boolean): Request ISSU for eligible devices. Defaults to false. When true, at least one selected switch or stack must qualify for ISSU. Ineligible devices use standard activation. Runtime eligibility is rechecked before activation.
         """
 
         kwargs.update(locals())
@@ -5911,7 +5911,7 @@ class Switch:
 
     def getOrganizationSwitchPowerFlexibleByNetwork(self, organizationId: str, total_pages=1, direction="next", **kwargs):
         """
-        **Returns the Flexible Power over Ethernet (PoE) config for switch networks within an organization**
+        **Returns saved Flexible Power over Ethernet (PoE) settings for switch networks within an organization**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-switch-power-flexible-by-network
 
         - organizationId (string): Organization ID
