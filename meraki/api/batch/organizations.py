@@ -1635,7 +1635,7 @@ class ActionBatchOrganizations:
 
     def createOrganizationDevicesPacketCaptureSchedule(self, organizationId: str, devices: list, **kwargs):
         """
-        **Create a schedule for packet capture**
+        **Create a schedule for packet capture. Eligible device families are switches, wireless access points, and Catalyst routers. All devices must belong to the same network. Campus Gateways are excluded.**
         https://developer.cisco.com/meraki/api-v1/#!create-organization-devices-packet-capture-schedule
 
         - organizationId (string): Organization ID
@@ -1717,7 +1717,7 @@ class ActionBatchOrganizations:
 
     def updateOrganizationDevicesPacketCaptureSchedule(self, organizationId: str, scheduleId: str, devices: list, **kwargs):
         """
-        **Update a schedule for packet capture**
+        **Update a schedule for packet capture. Eligible device families are switches, wireless access points, and Catalyst routers. All devices must belong to the schedule's network. Catalyst router updates require an existing schedule with at least one device and every scheduled device must be a Catalyst router. Campus Gateways are excluded.**
         https://developer.cisco.com/meraki/api-v1/#!update-organization-devices-packet-capture-schedule
 
         - organizationId (string): Organization ID
@@ -2497,7 +2497,7 @@ class ActionBatchOrganizations:
 
     def deleteMcfOrganization(self, organizationId: str):
         """
-        **Removes the associated Multicloud Fabric organization from active use while retaining its configuration and related resource records. All VPC and Site onboardings must be removed first, including incomplete, failed, and removal-in-progress onboardings. A successful removal allows the same Meraki Dashboard organization to onboard again as a new Multicloud Fabric organization. Repeating removal before onboarding again returns 404.**
+        **Removes an active or suspended Multicloud Fabric organization from active use while retaining its configuration and related resource records. Remove all integrations and Sites, including Sites that are not onboarded, and all VPC and Site onboardings before deletion. If Site-to-Cloud is enabled, disable it to remove its Meraki integration. Incomplete, failed, and removal-in-progress onboardings also block deletion. A successful removal allows the same Meraki Dashboard organization to onboard again as a new Multicloud Fabric organization. Repeating removal before onboarding again returns 404.**
         https://developer.cisco.com/meraki/api-v1/#!delete-mcf-organization
 
         - organizationId (string): Organization ID
@@ -2981,7 +2981,7 @@ class ActionBatchOrganizations:
 
     def createOrganizationTrialSubscription(self, organizationId: str, termsAcceptance: dict, **kwargs):
         """
-        **Starts a Multicloud Fabric trial for an organization that has not enabled Multicloud Fabric. An organization that already has Multicloud Fabric enabled cannot start a trial. The optional `MCF-Shell` header records the new organization's creation source: `meraki` (Meraki Dashboard) or `ccc` (Cisco Cloud Control). Only one exact, case-sensitive value is recognized. Missing or invalid values, including repeated headers, record `api` (direct API access) without causing a request error. The source is not returned in the response.**
+        **Starts a Multicloud Fabric trial for an organization that has not enabled Multicloud Fabric. An organization that already has Multicloud Fabric enabled cannot start a trial. An organization that previously used a free trial cannot start another one, even after its trial ends or the Multicloud Fabric organization is deleted. The optional `MCF-Shell` header records the new organization's creation source: `meraki` (Meraki Dashboard) or `ccc` (Cisco Cloud Control). Only one exact, case-sensitive value is recognized. Missing or invalid values, including repeated headers, record `api` (direct API access) without causing a request error. The source is not returned in the response.**
         https://developer.cisco.com/meraki/api-v1/#!create-organization-trial-subscription
 
         - organizationId (string): Organization ID

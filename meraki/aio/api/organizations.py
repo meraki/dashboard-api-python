@@ -3426,7 +3426,7 @@ class AsyncOrganizations:
         self, organizationId: str, total_pages=1, direction="next", **kwargs
     ):
         """
-        **Summarizes wired connection successes and failures by client.**
+        **Summarizes wired connection successes and failures by client**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-assurance-wired-experience-successful-connections-by-network-by-client
 
         - organizationId (string): Organization ID
@@ -3437,9 +3437,8 @@ class AsyncOrganizations:
         - t0 (string): The beginning of the timespan for the data. The maximum lookback period is 14 days from today.
         - t1 (string): The end of the timespan for the data. t1 can be a maximum of 14 days after t0.
         - timespan (number): The timespan for which the information will be fetched. If specifying timespan, do not specify parameters t0 and t1. The value must be in seconds and be greater than or equal to 15 minutes and be less than or equal to 14 days. The default is 2 hours.
-        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 10000. Default is 1000.
-        - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
-        - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
+        - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 10000.
+        - startingAfter (string): Server-generated cursor in the next URL of the Link header. Follow that URL to continue.
         """
 
         kwargs.update(locals())
@@ -3459,7 +3458,6 @@ class AsyncOrganizations:
             "timespan",
             "perPage",
             "startingAfter",
-            "endingBefore",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
@@ -7596,11 +7594,11 @@ class AsyncOrganizations:
 
     def createOrganizationDevicesPacketCaptureCapture(self, organizationId: str, serials: list, name: str, **kwargs):
         """
-        **Perform a packet capture on a device and store in Meraki Cloud**
+        **Start a cloud packet capture on an eligible switch, wireless access point, Catalyst router, or Campus Gateway**
         https://developer.cisco.com/meraki/api-v1/#!create-organization-devices-packet-capture-capture
 
         - organizationId (string): Organization ID
-        - serials (array): The serial(s) of the device(s)
+        - serials (array): One serial for an eligible switch, Catalyst router, or Campus Gateway, or one or more eligible wireless access point serials.
         - name (string): Name of packet capture file
         - outputType (string): Output type of packet capture file. Possible values: text, pcap, cloudshark, or upload_to_cloud
         - destination (string): Destination of packet capture file. Possible values: [upload_to_cloud]
@@ -7647,7 +7645,7 @@ class AsyncOrganizations:
 
     def bulkOrganizationDevicesPacketCaptureCapturesCreate(self, organizationId: str, devices: list, name: str, **kwargs):
         """
-        **Perform a packet capture on multiple devices and store in Meraki Cloud.**
+        **Start cloud packet captures on up to 20 eligible devices in the same network**
         https://developer.cisco.com/meraki/api-v1/#!bulk-organization-devices-packet-capture-captures-create
 
         - organizationId (string): Organization ID
@@ -7798,13 +7796,13 @@ class AsyncOrganizations:
         self, organizationId: str, total_pages=1, direction="next", **kwargs
     ):
         """
-        **List the Opportunistic Pcap settings of an organization by network**
+        **List opportunistic packet capture settings by network for an organization**
         https://developer.cisco.com/meraki/api-v1/#!get-organization-devices-packet-capture-opportunistic-by-network
 
         - organizationId (string): Organization ID
         - total_pages (integer or string): use with perPage to get total results up to total_pages*perPage; -1 or "all" for all pages
         - direction (string): direction to paginate, either "next" (default) or "prev" page
-        - networkIds (array): Optional parameter to filter results by network.
+        - networkIds (array): Optional list of network IDs to filter the results to matching networks the caller can read.
         - perPage (integer): The number of entries per page returned. Acceptable range is 3 - 100. Default is 10.
         - startingAfter (string): A token used by the server to indicate the start of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
         - endingBefore (string): A token used by the server to indicate the end of the page. Often this is a timestamp or an ID but it is not limited to those. This parameter should not be defined by client applications. The link for the first, last, prev, or next page in the HTTP Link header should define it.
@@ -11310,7 +11308,7 @@ class AsyncOrganizations:
 
     def deleteMcfOrganization(self, organizationId: str):
         """
-        **Removes the associated Multicloud Fabric organization from active use while retaining its configuration and related resource records**
+        **Removes an active or suspended Multicloud Fabric organization from active use while retaining its configuration and related resource records**
         https://developer.cisco.com/meraki/api-v1/#!delete-mcf-organization
 
         - organizationId (string): Organization ID
@@ -12807,6 +12805,25 @@ class AsyncOrganizations:
 
         return self._session.get(metadata, resource)
 
+    def listSiteZtrIntents(self, organizationId: str, siteId: str):
+        """
+        **Returns configured intents that select this Site or one of its subnets on either side**
+        https://developer.cisco.com/meraki/api-v1/#!list-site-ztr-intents
+
+        - organizationId (string): Organization ID
+        - siteId (string): Site ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "mcf", "sites", "ztrIntents"],
+            "operation": "listSiteZtrIntents",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        siteId = urllib.parse.quote(str(siteId), safe="")
+        resource = f"/organizations/{organizationId}/mcf/sites/{siteId}/ztrIntents"
+
+        return self._session.get(metadata, resource)
+
     def getIntentUsage(self, organizationId: str, intentId: str, windowSeconds: int, resolutionSeconds: int, **kwargs):
         """
                 **Returns traffic usage for the requested Zero Trust Routing intent over a trailing time window**
@@ -12819,9 +12836,15 @@ class AsyncOrganizations:
                 - resolutionSeconds (integer): Width of each traffic time bucket in seconds. Must be positive and divide
         `windowSeconds` evenly, be a multiple of 60 seconds, and produce no more
         than 4096 buckets.
+                - source (string): MCF-assigned UUID of the source network in this intent's recorded mappings
+        during the requested window. May occur on either intent side or be selected
+        through a tag. Requires `destination`. Becomes endpoint A in the response.
+                - destination (string): MCF-assigned UUID of the destination network in this intent's recorded
+        mappings during the requested window. May occur on either intent side or
+        be selected through a tag. Requires `source`. Becomes endpoint B in the response.
         """
 
-        kwargs = locals()
+        kwargs.update(locals())
 
         metadata = {
             "tags": ["organizations", "configure", "mcf", "stats", "intents"],
@@ -12834,6 +12857,8 @@ class AsyncOrganizations:
         query_params = [
             "windowSeconds",
             "resolutionSeconds",
+            "source",
+            "destination",
         ]
         params = {k.strip(): v for k, v in kwargs.items() if k.strip() in query_params}
 
@@ -13011,6 +13036,23 @@ class AsyncOrganizations:
                 self._session._logger.warning(f"createOrganizationTrialSubscription: ignoring unrecognized kwargs: {invalid}")
 
         return self._session.post(metadata, resource, payload)
+
+    def getOrganizationTrialStatus(self, organizationId: str):
+        """
+        **Returns whether this Meraki organization has ever used a Multicloud Fabric free trial**
+        https://developer.cisco.com/meraki/api-v1/#!get-organization-trial-status
+
+        - organizationId (string): Organization ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "mcf", "subscriptions", "trial", "status"],
+            "operation": "getOrganizationTrialStatus",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        resource = f"/organizations/{organizationId}/mcf/subscriptions/trial/status"
+
+        return self._session.get(metadata, resource)
 
     def getOrganizationSubscription(self, organizationId: str, subscriptionId: str):
         """
@@ -13646,6 +13688,25 @@ class AsyncOrganizations:
         organizationId = urllib.parse.quote(str(organizationId), safe="")
         vpcId = urllib.parse.quote(str(vpcId), safe="")
         resource = f"/organizations/{organizationId}/mcf/vpcs/{vpcId}/onboarding/states"
+
+        return self._session.get(metadata, resource)
+
+    def listVpcZtrIntents(self, organizationId: str, vpcId: str):
+        """
+        **Returns configured intents that select this VPC or one of its subnets on either side**
+        https://developer.cisco.com/meraki/api-v1/#!list-vpc-ztr-intents
+
+        - organizationId (string): Organization ID
+        - vpcId (string): Vpc ID
+        """
+
+        metadata = {
+            "tags": ["organizations", "configure", "mcf", "vpcs", "ztrIntents"],
+            "operation": "listVpcZtrIntents",
+        }
+        organizationId = urllib.parse.quote(str(organizationId), safe="")
+        vpcId = urllib.parse.quote(str(vpcId), safe="")
+        resource = f"/organizations/{organizationId}/mcf/vpcs/{vpcId}/ztrIntents"
 
         return self._session.get(metadata, resource)
 
